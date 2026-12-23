@@ -1,0 +1,81 @@
+import type { StaticImageData } from "next/image";
+import activateErpLogo from "@/assets/images/logos/activate-erp.png";
+import appleLogo from "@/assets/images/logos/apple.svg";
+import greggsLogo from "@/assets/images/logos/greggs.png";
+import katieJayneLogo from "@/assets/images/logos/katie-jayne.svg";
+import activateErp from "@/assets/images/projects/activate-erp.png";
+import greggsKiosk from "@/assets/images/projects/greggs-kiosk.jpg";
+import greggsWebsite from "@/assets/images/projects/greggs-website.png";
+import iphoneClone from "@/assets/images/projects/iphone-clone.png";
+import katieJayne from "@/assets/images/projects/katie-jayne.png";
+
+export type Project = {
+  id: string;
+  title: string;
+  description: string;
+  image: StaticImageData;
+  logo?: StaticImageData;
+  /** Single-colour black logo that must be inverted on dark backgrounds. */
+  monochromeLogo?: boolean;
+  kind: "App" | "Web";
+  status: "Live";
+  url?: string;
+};
+
+export const projects: Project[] = [
+  {
+    id: "greggs-kiosk",
+    title: "Greggs Kiosk",
+    description:
+      "Customer-facing self-service kiosk running on Linux across Greggs stores. I joined as one of the first developers, shaped the early prototype, and led development of reusable order-sharing, loyalty and promotions packages which are now adopted by POS and drive-through teams.",
+    image: greggsKiosk,
+    logo: greggsLogo,
+    kind: "App",
+    status: "Live",
+  },
+  {
+    id: "greggs-website",
+    title: "Greggs Website",
+    description:
+      "Full-stack development on greggs.co.uk ranging from Click & Collect, gift cards, account management, checkout and CMS-driven contents. I also led the implementation of secure mobile number change in .NET, Zendesk integration, and accessibility improvements raising the score from 72% to 82%.",
+    image: greggsWebsite,
+    logo: greggsLogo,
+    kind: "Web",
+    status: "Live",
+    url: "https://www.greggs.co.uk/",
+  },
+  {
+    id: "activate-erp",
+    title: "Activate ERP",
+    description:
+      "Mobile-first Enterprise Resource Planning system for retail and distribution ranging from goods receiving, stocktaking, inventory, picking, and transfers. I architected and built the frontend layer from scratch with a single codebase targeting both App Store and Google Play which has features such as biometric auth, camera for photo upload, geolocation as a verification, and secure storage.",
+    image: activateErp,
+    logo: activateErpLogo,
+    kind: "App",
+    status: "Live",
+    url: "https://apps.apple.com/sg/app/activate-erp/id1601575070",
+  },
+  {
+    id: "katie-jayne",
+    title: "Katie Jayne",
+    description:
+      "Production-quality e-commerce storefront for a premium glassware brand. I built it with React, Next.js, and TypeScript which has features such as product catalogues, cart, checkout, Redux state management, Mailchimp integration, and Playwright end-to-end tests.",
+    image: katieJayne,
+    logo: katieJayneLogo,
+    kind: "Web",
+    status: "Live",
+    url: "https://katie-jayne.vercel.app/",
+  },
+  {
+    id: "iphone-clone",
+    title: "iPhone Clone",
+    description:
+      "Interactive clone of Apple's iPhone product page, built to master 3D rendering and scroll-driven animation. It has real-time device rotation with Three.js, fluid reveals with GSAP, and storytelling-led UI architecture.",
+    image: iphoneClone,
+    logo: appleLogo,
+    monochromeLogo: true,
+    kind: "Web",
+    status: "Live",
+    url: "https://apple16-clone.vercel.app/",
+  },
+];

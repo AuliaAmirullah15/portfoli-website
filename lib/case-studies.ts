@@ -58,9 +58,9 @@ export const caseStudies: CaseStudy[] = [
       { label: "Company", value: "Greggs PLC" },
       {
         label: "Platform",
-        value: "Kitchen screens on Linux, Kubernetes at the edge, Azure cloud",
+        value: "Kitchen screens on Linux, Kubernetes, Azure cloud",
       },
-      { label: "Status", value: "Live in Greggs shops" },
+      { label: "Status", value: "Live in 2178 Greggs shops" },
     ],
     hero: {
       image: kitchenManagementSystem,

@@ -4,12 +4,15 @@ import type { ReactNode } from "react";
 export function PageGrid({
   children,
   className = "",
+  id,
 }: {
   children: ReactNode;
   className?: string;
+  id?: string;
 }) {
   return (
     <div
+      id={id}
       className={`mx-auto grid w-full max-w-[calc(1440px+3rem)] grid-cols-12 gap-x-5 px-6 ${className}`}
     >
       {children}

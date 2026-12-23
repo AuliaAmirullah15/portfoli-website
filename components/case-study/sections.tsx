@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { contentColumns, PageGrid, wideColumns } from "@/components/page-grid";
 import { Reveal } from "@/components/reveal";
+import { FigureCarousel } from "@/components/case-study/figure-carousel";
 import type { CaseFigure, CaseStudy } from "@/lib/case-studies";
 
 const muted = "text-neutral-500 dark:text-neutral-400";
@@ -20,12 +21,12 @@ function Section({
 }) {
   const id = `section-${number}`;
   return (
-    <section aria-labelledby={id} className={`mt-20 border-t pt-12 ${line}`}>
+    <section id={`case-section-${number}`} aria-labelledby={id} className={`mt-20 scroll-mt-10 border-t pt-12 ${line}`}>
       <PageGrid className="gap-y-8">
         <Reveal className={contentColumns}>
           <h2 id={id} className="flex items-baseline gap-4">
             <span className={label}>{number}</span>
-            <span className="text-2xl font-medium tracking-tight">{title}</span>
+            <span className="text-3xl font-medium tracking-tight">{title}</span>
           </h2>
         </Reveal>
         {children}
@@ -178,12 +179,10 @@ export function Screens({ study }: { study: CaseStudy }) {
               {group.intro}
             </p>
           </Reveal>
-          <div
-            className={`${wideColumns} mt-2 grid gap-x-6 gap-y-10 sm:grid-cols-2`}
-          >
-            {group.figures.map((figure, i) => (
-              <Figure key={figure.caption} figure={figure} wide={i === 0} />
-            ))}
+          <div className={`${wideColumns} mt-2`}>
+            <Reveal>
+              <FigureCarousel figures={group.figures} />
+            </Reveal>
           </div>
         </div>
       ))}

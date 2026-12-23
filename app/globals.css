@@ -64,6 +64,15 @@
       translate: 0 0;
     }
   }
+
+  @keyframes carousel-progress {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+}
+
+.animate-carousel-progress {
+  animation: carousel-progress 5s linear forwards;
 }
 
 :root.dark {

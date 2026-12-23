@@ -20,3 +20,6 @@ export function PageGrid({
 // Content uses the middle 6 of 12 columns on desktop, 8 on tablets and all 12 on phones.
 export const contentColumns =
   "col-span-12 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4";
+
+// Wider band for figures: the middle 10 of 12 columns on desktop.
+export const wideColumns = "col-span-12 lg:col-span-10 lg:col-start-2";

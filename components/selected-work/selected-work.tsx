@@ -14,7 +14,11 @@ export function SelectedWork() {
   const [view, setView] = useState<WorkView>("card");
 
   return (
-    <section aria-labelledby="selected-work-title" className="pb-16">
+    <section
+      id="selected-work"
+      aria-labelledby="selected-work-title"
+      className="pb-16"
+    >
       <PageGrid>
         <div className={`${contentColumns} flex items-center justify-between`}>
           <h2

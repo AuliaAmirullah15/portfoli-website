@@ -8,6 +8,7 @@ import greggsKiosk from "@/assets/images/projects/greggs-kiosk.jpg";
 import greggsWebsite from "@/assets/images/projects/greggs-website.png";
 import iphoneClone from "@/assets/images/projects/iphone-clone.png";
 import katieJayne from "@/assets/images/projects/katie-jayne.png";
+import kitchenManagementSystem from "@/assets/images/projects/kitchen-management-system.png";
 
 export type Project = {
   id: string;
@@ -20,9 +21,22 @@ export type Project = {
   kind: "App" | "Web";
   status: "Live";
   url?: string;
+  /** Has a page at /work/[id]. */
+  caseStudy?: boolean;
 };
 
 export const projects: Project[] = [
+  {
+    id: "kitchen-management-system",
+    title: "Kitchen Management System",
+    description:
+      "A unified kitchen management system on Linux and Kubernetes across Greggs stores, replacing separate screens and architectures per channel so new channels onboard easily and it scales. I re-architected the backend across cloud and edge: persistent streaming, the outbox pattern, Service Bus and dead-letter queues cut missing orders by up to 98% and absorb poor shop internet and outages from partners like Uber Eats, Just Eat and Deliveroo. Services are secured with HMAC and server policies, and WebSocket push improves reliability while reducing in-store bandwidth.",
+    image: kitchenManagementSystem,
+    logo: greggsLogo,
+    kind: "App",
+    status: "Live",
+    caseStudy: true,
+  },
   {
     id: "greggs-kiosk",
     title: "Greggs Kiosk",

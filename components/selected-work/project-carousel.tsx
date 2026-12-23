@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
 import { contentColumns, PageGrid } from "@/components/page-grid";
@@ -134,6 +135,16 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
           >
             {project.description}
           </p>
+          {project.caseStudy && (
+            <Link
+              key={`${project.id}-link`}
+              href={`/work/${project.id}`}
+              className="animate-fade-in col-span-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-foreground px-4 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-foreground hover:text-background motion-reduce:animate-none"
+            >
+              View case study
+              <ArrowRightIcon className="size-4" />
+            </Link>
+          )}
         </div>
       </PageGrid>
     </div>

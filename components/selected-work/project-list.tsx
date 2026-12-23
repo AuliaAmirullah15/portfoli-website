@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { contentColumns, PageGrid } from "@/components/page-grid";
@@ -32,7 +33,7 @@ function ProjectRow({ project }: { project: Project }) {
         <span className="whitespace-nowrap">
           {project.kind} &bull; {project.status}
         </span>
-        {project.url && (
+        {(project.url || project.caseStudy) && (
           <ArrowRightIcon
             className={`size-5 text-black transition-transform group-hover:translate-x-2 dark:text-white ${smooth}`}
           />
@@ -42,6 +43,14 @@ function ProjectRow({ project }: { project: Project }) {
   );
 
   const className = "group flex items-center justify-between gap-6 py-5";
+
+  if (project.caseStudy) {
+    return (
+      <Link href={`/work/${project.id}`} className={className}>
+        {content}
+      </Link>
+    );
+  }
 
   return project.url ? (
     <a
@@ -101,7 +110,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
         }}
         onPointerMove={(e) => e.pointerType === "mouse" && track(e)}
         onPointerLeave={() => setActiveId(null)}
-        className={`${contentColumns} group/list divide-y divide-black dark:divide-white`}
+        className={`${contentColumns} group/list divide-y divide-neutral-200 dark:divide-neutral-800`}
       >
         {projects.map((project, i) => (
           <li

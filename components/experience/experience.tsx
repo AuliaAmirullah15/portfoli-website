@@ -24,7 +24,7 @@ export function Experience() {
                 className="transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/exp:opacity-50 group-hover/exp:hover:opacity-100 motion-reduce:transition-none"
               >
                 <Reveal>
-                  <h3 className="flex items-center gap-3 text-lg font-bold">
+                  <h3 className="flex items-center gap-3 text-lg font-semibold">
                     <Image
                       src={company.logo}
                       alt=""

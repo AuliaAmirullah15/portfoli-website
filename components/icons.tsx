@@ -69,3 +69,7 @@ export const ArrowLeftIcon = (props: IconProps) => (
 export const ArrowRightIcon = (props: IconProps) => (
   <ArrowIcon d="M5 12h14M13 6l6 6-6 6" {...props} />
 );
+
+export const ArrowUpIcon = (props: IconProps) => (
+  <ArrowIcon d="M12 19V5M6 11l6-6 6 6" {...props} />
+);

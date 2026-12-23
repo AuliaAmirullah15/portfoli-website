@@ -17,12 +17,12 @@ function subscribe(onChange: () => void) {
 const getSnapshot = () => formatter.format(new Date());
 const getServerSnapshot = () => null;
 
-export function GmtClock() {
+export function GmtClock({
+  className = "text-sm text-neutral-500 tabular-nums dark:text-neutral-400",
+}: {
+  className?: string;
+}) {
   const time = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  return (
-    <span className="text-sm text-neutral-500 tabular-nums dark:text-neutral-400">
-      {time ? `GMT • ${time}` : "GMT"}
-    </span>
-  );
+  return <span className={className}>{time ? `GMT • ${time}` : "GMT"}</span>;
 }

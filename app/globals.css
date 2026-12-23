@@ -82,3 +82,8 @@ body {
   color: var(--foreground);
   font-family: var(--font-figtree), Arial, Helvetica, sans-serif;
 }
+
+/* Tailwind's preflight resets buttons to the default cursor. */
+button:not(:disabled) {
+  cursor: pointer;
+}

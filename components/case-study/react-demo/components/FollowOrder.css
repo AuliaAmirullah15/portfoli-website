@@ -1,0 +1,48 @@
+.follow-order {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 16px;
+  background: #fff;
+  color: #00263e;
+  font-family: "Open Sans", system-ui, sans-serif;
+}
+.follow-order .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.follow-order button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border: 2px solid #00558f; border-radius: 999px; background: #fff; color: #00558f; font: inherit; font-size: 15px; cursor: pointer; }
+.follow-order button[aria-pressed="true"] { background: #00558f; color: #fff; }
+.follow-order button:focus-visible { outline: 3px solid #fdb71a; outline-offset: 2px; }
+.follow-order button:disabled { opacity: .4; cursor: default; }
+.follow-order .speed { display: inline-flex; align-items: center; gap: 8px; color: #00558f; font-size: 15px; }
+.follow-order .speed input { width: 140px; accent-color: #00558f; }
+.follow-order .speed output { min-width: 5.5em; font-weight: 700; }
+.follow-order svg { display: block; width: 100%; height: auto; }
+.follow-order button svg.glyph { width: 18px; height: 18px; flex: none; }
+.follow-order .flows { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; color: #00558f; font-size: 15px; font-weight: 700; }
+.follow-order text { fill: #00263e; }
+.follow-order .events { display: flex; gap: 8px; min-height: 34px; overflow: hidden; margin: 0 0 6px; padding: 0; list-style: none; }
+.follow-order .events li { padding: 6px 14px; border-radius: 999px; background: #f3f6f9; font-size: 14px; white-space: nowrap; animation: follow-order-fade 5s forwards; }
+.follow-order .events li:not(:first-child) { color: #56687a; }
+.follow-order .events.paused li { animation-play-state: paused; }
+.follow-order .alerts { min-height: 0; flex-wrap: wrap; }
+.follow-order .alerts li { background: #fdeeda; color: #8a3b00; font-weight: 700; animation: none; }
+.follow-order .alerts li:not(:first-child) { color: #8a3b00; }
+.follow-order .tour { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; padding: 10px 14px; border-radius: 14px; background: #e8f1f8; }
+.follow-order .tour[hidden] { display: none; }
+.follow-order .tour p { flex: 1 1 320px; margin: 0; font-size: 17px; font-weight: 700; }
+.follow-order .tour select { padding: 6px 10px; border: 2px solid #00558f; border-radius: 8px; background: #fff; color: #00558f; font: inherit; font-size: 14px; }
+.follow-order .tour span { color: #3d4f63; font-size: 14px; }
+.follow-order .controls button,
+.follow-order .tour button { border-width: 1px; border-color: #b7c6d4; border-radius: 8px; background: #f3f6f9; }
+.follow-order .controls button.primary { margin-left: auto; border-color: #00558f; background: #00558f; color: #fff; font-weight: 700; }
+.follow-order .panel { display: grid; gap: 8px; margin-bottom: 8px; padding: 8px 14px; border: 1px solid #dbe3ea; border-radius: 12px; }
+.follow-order .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.follow-order .row .name { min-width: 9.5em; color: #56687a; font-size: 13px; font-weight: 700; }
+.follow-order .segmented { display: inline-flex; flex-wrap: wrap; padding: 3px; border-radius: 10px; background: #eef2f6; }
+.follow-order .segmented button { padding: 6px 14px; border: 0; border-radius: 8px; background: transparent; }
+.follow-order .segmented button[aria-pressed="true"] { background: #fff; color: #00263e; font-weight: 700; box-shadow: 0 1px 3px rgba(0,38,62,.25); }
+.follow-order .failures button { padding: 4px 2px; border: 0; background: transparent; color: #00263e; }
+.follow-order .failures button::before { width: 30px; height: 18px; flex: none; border-radius: 9px; background: radial-gradient(circle at 9px 9px, #fff 6px, transparent 7px) #9aabbb; content: ""; }
+.follow-order .failures button[aria-pressed="true"] { background: transparent; color: #8a3b00; font-weight: 700; }
+.follow-order .failures button[aria-pressed="true"]::before { background: radial-gradient(circle at 21px 9px, #fff 6px, transparent 7px) #b35300; }
+@keyframes follow-order-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }

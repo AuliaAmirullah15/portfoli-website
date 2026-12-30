@@ -1,14 +1,210 @@
-import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { contentColumns, PageGrid, wideColumns } from "@/components/page-grid";
 import { Reveal } from "@/components/reveal";
-import { FigureCarousel } from "@/components/case-study/figure-carousel";
-import type { CaseFigure, CaseStudy } from "@/lib/case-studies";
+import { SolutionWalkthrough } from "@/components/case-study/solution-walkthrough";
+import { ScrollFocus } from "@/components/case-study/scroll-focus";
+import type { CaseStudy } from "@/lib/case-studies";
 
 const muted = "text-neutral-500 dark:text-neutral-400";
 const body = "text-neutral-700 dark:text-neutral-300";
 const line = "border-neutral-200 dark:border-neutral-800";
 const label = `font-mono text-[11px] font-medium uppercase tracking-[0.14em] ${muted}`;
+const highlightedTerms = [
+  "one screen for orders",
+  "one screen for every order",
+  "one kitchen workflow",
+  "Greggs order model",
+  "loosely coupled partner services",
+  "loosely coupled services",
+  "new channels are easier to add",
+  "local processing",
+  "durable messages",
+  "through failures",
+  "after failures",
+  "NATS JetStream",
+  "NAK",
+  "replay",
+  "fire-and-forget",
+  "NATS KV",
+  "outbox",
+  "Service Bus",
+  "jittered backoff",
+  "TLS connections",
+  "TLS connection",
+  "HMAC",
+  "2,178 shops",
+  "98%",
+  "500 shops",
+  "1,500+",
+  "out-of-memory",
+  "three days",
+  "indexes",
+  "indexing",
+  "partitions",
+  "sharding",
+];
+const highlightedPattern = new RegExp(
+  `(${highlightedTerms
+    .slice()
+    .sort((a, b) => b.length - a.length)
+    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|")})`,
+  "gi",
+);
+const designResponses = [
+  "I architected one kitchen app, independent partner microservices and TLS connections from the services and each shop backend to the NATS cloud hub.",
+  "With order handling running locally, I chose NATS JetStream for durable messages and replay, so the shop consumer can resume its pull and catch up after a disconnect.",
+  "I split partner work into separate services and designed a recovery path for each.",
+  "I designed a reusable .NET library for the Greggs order model, so any .NET service could share the contract while partner JSON stayed at the cloud boundary.",
+  "I designed the outbox and scheduled Service Bus retries so failed imports could resume across shops.",
+  "I planned indexes around common queries to reduce load, with sharding as an option if the data grows.",
+];
+
+const problemScopes = [
+  "Shop screens",
+  "Connectivity",
+  "Cloud services",
+  "New channels",
+  "Menu imports",
+  "Database",
+];
+
+const overviewCards = [
+  { label: "The problem", headline: "Multiple screens", detail: "Switching between tools slowed colleagues down and increased order errors." },
+  { label: "The design", headline: "Loosely coupled services", detail: "One order model for the kitchen, with room for more channels." },
+  { label: "In use", headline: "2,178 shops", detail: "Live across Greggs shops on 25 December 2026." },
+];
+
+function HighlightText({ text }: { text: string }) {
+  const terms = new Set(highlightedTerms.map((term) => term.toLowerCase()));
+  return (
+    <>
+      {text.split(highlightedPattern).map((part, index) =>
+        terms.has(part.toLowerCase()) ? (
+          <strong
+            key={`${part}-${index}`}
+            className="rounded-sm bg-amber-400/20 px-0.5 font-semibold text-neutral-900 dark:bg-amber-300/15 dark:text-neutral-100"
+          >
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+function ProblemSketch({ index }: { index: number }) {
+  const panel = "rounded-xl bg-neutral-50 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200";
+  const smallLabel = "font-mono text-[9px] font-medium uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400";
+
+  if (index === 0) {
+    return (
+      <div aria-hidden="true" className={`${panel} flex min-h-[150px] items-center justify-center gap-3 p-3`}>
+        <div className="w-[64%] rounded-xl border-[5px] border-neutral-800 bg-neutral-800 p-1.5 shadow-sm dark:border-neutral-700 dark:bg-neutral-700">
+          <div className="rounded-md bg-white p-2 text-neutral-800">
+            <p className="font-mono text-[8px] font-bold uppercase tracking-wide">Kitchen app</p>
+            <div className="mt-1.5 space-y-1">
+              <div className="rounded bg-neutral-100 px-1.5 py-1 text-[9px]">Click + Collect</div>
+              <div className="rounded bg-neutral-100 px-1.5 py-1 text-[9px]">Uber Eats</div>
+            </div>
+          </div>
+          <div className="mx-auto mt-1 h-1 w-8 rounded-full bg-neutral-500" />
+        </div>
+        <div className="w-[32%] rounded-xl border-[5px] border-neutral-800 bg-neutral-800 p-1.5 shadow-sm dark:border-neutral-700 dark:bg-neutral-700">
+          <div className="min-h-[82px] rounded-md bg-white p-2 text-neutral-800">
+            <p className="font-mono text-[8px] font-bold uppercase text-orange-700">Just Eat</p>
+            <div className="mt-2 space-y-1"><div className="h-1.5 rounded bg-neutral-200" /><div className="h-1.5 w-3/4 rounded bg-neutral-200" /><div className="mt-2 rounded bg-orange-600 px-1 py-1 text-center text-[8px] font-semibold text-white">Orders</div></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (index === 1) {
+    return (
+      <div aria-hidden="true" className={`${panel} flex min-h-[150px] items-center justify-center p-3`}>
+        <svg viewBox="0 0 320 145" className="h-auto w-full">
+          <path d="M44 76c-16 0-25-10-25-22 0-13 10-22 24-22 7-17 30-19 41-5 18-6 36 7 35 24 14 0 24 9 24 22 0 14-10 23-25 23H44z" fill="white" stroke="#7b8794" strokeWidth="3" />
+          <text x="83" y="76" textAnchor="middle" fill="#374151" fontSize="14" fontWeight="600">Cloud</text>
+          <path d="M145 74h48" fill="none" stroke="#7b8794" strokeWidth="3" strokeDasharray="6 7" />
+          <path d="m170 63 14 22m0-22-14 22" stroke="#b45309" strokeWidth="3" />
+          <text x="257" y="25" textAnchor="middle" fill="#6b7280" fontSize="10" fontWeight="700" letterSpacing="1">SHOP</text>
+          <rect x="216" y="34" width="83" height="76" rx="7" fill="#374151" />
+          <rect x="221" y="40" width="73" height="62" rx="3" fill="white" />
+          <text x="257" y="54" textAnchor="middle" fill="#374151" fontSize="8" fontWeight="700">CLICK + COLLECT</text>
+          <rect x="230" y="61" width="55" height="9" rx="2" fill="#e5e7eb" />
+          <rect x="230" y="74" width="55" height="9" rx="2" fill="#e5e7eb" />
+          <rect x="230" y="87" width="33" height="8" rx="2" fill="#fbbf24" />
+          <text x="160" y="132" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="600">Connection lost · orders at risk</text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (index === 2) {
+    return (
+      <div aria-hidden="true" className={`${panel} flex min-h-[150px] items-center gap-4 p-4`}>
+        <div className="shrink-0 rounded-lg border-2 border-neutral-500 bg-white p-2 dark:border-neutral-500 dark:bg-neutral-950">
+          <div className="space-y-1.5"><span className="block h-2 w-8 rounded-sm bg-neutral-300 dark:bg-neutral-700" /><span className="block h-2 w-8 rounded-sm bg-neutral-300 dark:bg-neutral-700" /><span className="block h-2 w-8 rounded-sm bg-neutral-300 dark:bg-neutral-700" /></div>
+          <p className={`${smallLabel} mt-2`}>Shared service</p>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className={smallLabel}>RAM use</p>
+          <div className="mt-2 h-3 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"><div className="h-full w-[88%] rounded-full bg-amber-600 dark:bg-amber-400" /></div>
+          <div className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-[10px] font-medium"><span>Orders</span><span>Menus</span><span>Availability</span><span>Finance</span></div>
+          <p className="mt-2 text-[10px] text-neutral-600 dark:text-neutral-400">One memory spike could affect them all.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (index === 3) {
+    return (
+      <div aria-hidden="true" className={`${panel} flex min-h-[150px] flex-col justify-center p-4`}>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <p className={smallLabel}>Partner JSON</p>
+            <pre className="mt-2 whitespace-pre-wrap font-mono text-[10px] leading-relaxed text-neutral-700 dark:text-neutral-300">{`{\n  "partner": ...\n  "items": ...\n}`}</pre>
+          </div>
+          <div>
+            <p className={smallLabel}>Cloud model</p>
+            <pre className="mt-2 whitespace-pre-wrap font-mono text-[10px] leading-relaxed text-neutral-700 dark:text-neutral-300">{`{\n  "order": ...\n  "lines": ...\n}`}</pre>
+          </div>
+        </div>
+        <div className="mt-2 border-t border-neutral-300 pt-2 text-xs font-medium dark:border-neutral-700">Shop edge must understand the cloud model</div>
+      </div>
+    );
+  }
+
+  if (index === 4) {
+    return (
+      <div aria-hidden="true" className={`${panel} flex min-h-[150px] flex-col justify-center p-4`}>
+        <p className={smallLabel}>Shops with the latest menu</p>
+        <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"><span className="w-1/4 bg-amber-500" /></div>
+        <div className="mt-2 flex justify-between gap-2 text-xs font-medium"><span>500 updated</span><span>1,500+ waiting</span></div>
+        <p className="mt-3 text-xs text-neutral-600 dark:text-neutral-400">The old import had no recovery path.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div aria-hidden="true" className={`${panel} flex min-h-[150px] items-center gap-3 p-4`}>
+      <div className="shrink-0 rounded-lg border-2 border-neutral-500 p-2">
+        <div className="space-y-1.5"><span className="block h-2 w-10 rounded-sm bg-neutral-300 dark:bg-neutral-700" /><span className="block h-2 w-10 rounded-sm bg-neutral-300 dark:bg-neutral-700" /><span className="block h-2 w-10 rounded-sm bg-neutral-300 dark:bg-neutral-700" /></div>
+        <p className={`${smallLabel} mt-2`}>Database</p>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className={smallLabel}>Query without an index</p>
+        <div className="mt-2 flex h-2 gap-0.5">{Array.from({ length: 12 }, (_, i) => <span key={i} className={`h-full flex-1 rounded-sm ${i < 10 ? "bg-amber-500" : "bg-neutral-200 dark:bg-neutral-700"}`} />)}</div>
+        <p className="mt-2 text-xs font-medium">More rows scanned</p>
+        <p className="mt-1 text-[10px] text-neutral-600 dark:text-neutral-400">Higher CPU and RAM use</p>
+      </div>
+    </div>
+  );
+}
 
 function Section({
   number,
@@ -21,13 +217,14 @@ function Section({
 }) {
   const id = `section-${number}`;
   return (
-    <section id={`case-section-${number}`} aria-labelledby={id} className={`mt-20 scroll-mt-10 border-t pt-12 ${line}`}>
+    <section
+      id={`case-section-${number}`}
+      aria-labelledby={id}
+      className={`mt-20 scroll-mt-10 border-t pt-12 ${line}`}
+    >
       <PageGrid className="gap-y-8">
         <Reveal className={contentColumns}>
-          <h2 id={id} className="flex items-baseline gap-4">
-            <span className={label}>{number}</span>
-            <span className="text-3xl font-medium tracking-tight">{title}</span>
-          </h2>
+          <h2 id={id} className="text-3xl font-medium tracking-tight">{title}</h2>
         </Reveal>
         {children}
       </PageGrid>
@@ -35,178 +232,151 @@ function Section({
   );
 }
 
-function Figure({ figure, wide }: { figure: CaseFigure; wide?: boolean }) {
-  return (
-    <Reveal className={wide ? "sm:col-span-2" : ""}>
-      <figure>
-        <div
-          className={`overflow-hidden rounded-xl border bg-neutral-950 ${line}`}
-        >
-          <Image
-            src={figure.image}
-            alt={figure.caption}
-            placeholder="blur"
-            sizes="(min-width: 1024px) 1180px, 100vw"
-            className="h-auto w-full"
-          />
-        </div>
-        <figcaption className={`mt-3 text-sm leading-relaxed ${muted}`}>
-          {figure.caption}
-        </figcaption>
-      </figure>
-    </Reveal>
-  );
-}
-
 export function Overview({ study }: { study: CaseStudy }) {
   return (
     <Section number="01" title="Overview">
       <Reveal className={contentColumns}>
-        <div className={`space-y-4 text-lg leading-relaxed ${body}`}>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {overviewCards.map((card, index) => (
+            <article key={card.label} className={`rounded-2xl border p-5 sm:p-6 ${index === 2 ? "border-neutral-800 bg-neutral-900 text-white dark:border-neutral-700" : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"}`}>
+              <p className={`font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${index === 2 ? "text-white/65" : label}`}>{card.label}</p>
+              <h3 className="mt-4 text-2xl font-semibold tracking-tight">{card.headline}</h3>
+              <p className={`mt-2 text-sm leading-relaxed ${index === 2 ? "text-white/75" : muted}`}>{card.detail}</p>
+            </article>
+          ))}
+        </div>
+        <div className={`mt-5 max-w-3xl space-y-4 text-base leading-relaxed ${body}`}>
           {study.overview.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}><HighlightText text={paragraph} /></p>
           ))}
         </div>
       </Reveal>
+    </Section>
+  );
+}
+
+export function Problems({ study }: { study: CaseStudy }) {
+  return (
+    <Section number="02" title="Problems">
       <Reveal className={contentColumns}>
-        <dl className={`grid gap-8 border-t pt-8 sm:grid-cols-2 ${line}`}>
-          {study.overview.stats.map((stat) => (
-            <div key={stat.value}>
-              <dt className="text-5xl font-medium tracking-tight">
-                {stat.value}
-              </dt>
-              <dd className={`mt-2 text-sm leading-relaxed ${muted}`}>
-                {stat.label}
-              </dd>
+        <p className={`max-w-3xl text-sm leading-relaxed ${muted}`}>
+          These are the problems we set out to fix.
+        </p>
+        <ScrollFocus>
+          <ol className="space-y-5">
+            {study.problems.map((problem, index) => (
+              <li key={problem.title} className="scroll-mt-12">
+                <article data-scroll-focus-item className="problem-reading-step grid gap-5 rounded-3xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950 sm:p-6 md:grid-cols-[minmax(260px,0.8fr)_1.2fr] md:items-center md:gap-8 lg:p-8">
+                <div className="overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800">
+                  <ProblemSketch index={index} />
+                </div>
+                <div className="py-1">
+                    <p className={label}>{problemScopes[index]}</p>
+                  <h3 className="mt-2 text-2xl font-medium leading-tight tracking-tight">{problem.title}</h3>
+                  <p className={`mt-3 text-sm leading-relaxed ${body}`}><HighlightText text={problem.detail} /></p>
+                  <div className="mt-4">
+                    <span className="inline-flex rounded-full bg-amber-400/20 px-2.5 py-1 text-[10px] font-semibold text-neutral-800 dark:bg-amber-300/15 dark:text-neutral-100">My response</span>
+                    <p className={`mt-2 text-sm leading-relaxed ${body}`}><HighlightText text={designResponses[index]} /></p>
+                  </div>
+                </div>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </ScrollFocus>
+      </Reveal>
+    </Section>
+  );
+}
+
+export function Solution({ study }: { study: CaseStudy }) {
+  return (
+    <Section number="03" title="Solution">
+      <Reveal className={contentColumns}>
+        <p className={`text-base leading-relaxed ${body}`}>
+          <HighlightText text={study.solution.intro} />
+        </p>
+      </Reveal>
+      <Reveal className={wideColumns}>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className={label}>Architecture walkthrough</p>
+              <h3 className="mt-1 text-xl font-medium tracking-tight">How an order moves through the system</h3>
             </div>
-          ))}
-        </dl>
-      </Reveal>
-    </Section>
-  );
-}
-
-export function Architecture({ study }: { study: CaseStudy }) {
-  const { summary, layers } = study.architecture;
-  return (
-    <Section number="02" title="Architecture">
-      <Reveal className={contentColumns}>
-        <p className={`text-lg leading-relaxed ${body}`}>{summary}</p>
-      </Reveal>
-      <Reveal className={contentColumns}>
-        <ol
-          className={`divide-y border-y ${line} divide-neutral-200 dark:divide-neutral-800`}
-        >
-          {layers.map((layer, i) => (
-            <li
-              key={layer.name}
-              className="grid grid-cols-[2.5rem_1fr] gap-x-2 py-6"
-            >
-              <span className={`${label} pt-1`}>
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <h3 className="font-medium">
-                  {layer.name}
-                  <span className={`ml-2 font-normal ${muted}`}>
-                    {layer.role}
-                  </span>
-                </h3>
-                <p className={`mt-2 text-sm leading-relaxed ${body}`}>
-                  {layer.detail}
-                </p>
-                <ul className="mt-3 flex flex-wrap gap-1.5">
-                  {layer.tech.map((item) => (
-                    <li
-                      key={item}
-                      className="rounded-full bg-[#F0F0F0] px-2.5 py-1 text-xs text-black"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Reveal>
-    </Section>
-  );
-}
-
-export function Decisions({ study }: { study: CaseStudy }) {
-  return (
-    <Section number="03" title="Key decisions">
-      <Reveal className={contentColumns}>
-        <ol
-          className={`divide-y border-y ${line} divide-neutral-200 dark:divide-neutral-800`}
-        >
-          {study.decisions.map((decision) => (
-            <li key={decision.title} className="py-7">
-              <h3 className="text-lg font-medium">{decision.title}</h3>
-              <p className={`mt-3 text-sm ${muted}`}>
-                <span className={`${label} mr-2`}>Chose</span>
-                {decision.chose}
-              </p>
-              <p className={`mt-1 text-sm ${muted}`}>
-                <span className={`${label} mr-2`}>Over</span>
-                {decision.over.join(" \u00b7 ")}
-              </p>
-              <p className={`mt-4 leading-relaxed ${body}`}>{decision.why}</p>
-              <p className={`mt-4 text-sm leading-relaxed ${body}`}>
-                <span className={`${label} mr-2`}>The cost</span>
-                {decision.tradeoff}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </Reveal>
-    </Section>
-  );
-}
-
-export function Screens({ study }: { study: CaseStudy }) {
-  return (
-    <Section number="04" title="The screens">
-      {study.screens.map((group) => (
-        <div
-          key={group.title}
-          className="col-span-12 grid grid-cols-12 gap-x-5 gap-y-6"
-        >
-          <Reveal className={contentColumns}>
-            <h3 className={label}>{group.title}</h3>
-            <p className={`mt-3 text-lg leading-relaxed ${body}`}>
-              {group.intro}
-            </p>
-          </Reveal>
-          <div className={`${wideColumns} mt-2`}>
-            <Reveal>
-              <FigureCarousel figures={group.figures} />
-            </Reveal>
+          </div>
+          <SolutionWalkthrough study={study} />
+          <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
+            <p className={`mb-4 text-sm ${muted}`}>I’ve made two simulations to show these flows in more detail.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Link href="/work/kitchen-management-system/delivery-journey" target="_blank" rel="noreferrer" className="group flex min-h-64 flex-col rounded-3xl border border-neutral-200 bg-neutral-50 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-neutral-400 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600 dark:focus-visible:ring-offset-neutral-950 sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <p className={label}>Order flow simulation</p>
+                  <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-neutral-300 text-lg transition group-hover:border-amber-500 group-hover:bg-amber-400 group-hover:text-neutral-950 dark:border-neutral-700">↗</span>
+                </div>
+                <div aria-hidden="true" className="mt-5 grid grid-cols-[1fr_20px_1fr_20px_1fr] items-center gap-1 rounded-2xl border border-neutral-200 bg-white px-3 py-4 dark:border-neutral-700 dark:bg-neutral-950">
+                  {["Partner", "Cloud NATS", "Shop"].map((node, index) => <span key={node} className="contents"><span className="rounded-lg bg-neutral-100 px-2 py-2 text-center text-[10px] font-semibold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">{node}</span>{index < 2 && <span className="h-px bg-amber-500/70" />}</span>)}
+                </div>
+                <h4 className="mt-5 text-xl font-semibold tracking-tight">Delivery journey</h4>
+                <p className={`mt-2 text-sm leading-relaxed ${muted}`}>Follow an order from a delivery partner to the kitchen, then see the status return to the cloud.</p>
+                <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-foreground">Try the journey <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">↗</span></span>
+              </Link>
+              <Link href="/work/kitchen-management-system/delivery-engineering" target="_blank" rel="noreferrer" className="group flex min-h-64 flex-col rounded-3xl border border-neutral-800 bg-neutral-900 p-5 text-white transition duration-300 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-4 dark:border-neutral-700 dark:focus-visible:ring-offset-neutral-950 sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white/65">Architecture simulation</p>
+                  <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-white/25 text-lg transition group-hover:border-amber-400 group-hover:bg-amber-400 group-hover:text-neutral-950">↗</span>
+                </div>
+                <div aria-hidden="true" className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-white/5 p-3">
+                  {["Partner services", "JetStream", "Shop edge"].map((node) => <span key={node} className="rounded-lg border border-white/10 px-2 py-3 text-center text-[10px] font-semibold text-white/85">{node}</span>)}
+                </div>
+                <h4 className="mt-5 text-xl font-semibold tracking-tight">Delivery engineering</h4>
+                <p className="mt-2 text-sm leading-relaxed text-white/75">Explore the services, data stores and failure paths that keep orders moving.</p>
+                <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-white">Open the full diagram <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">↗</span></span>
+              </Link>
+            </div>
           </div>
         </div>
-      ))}
+      </Reveal>
     </Section>
   );
 }
 
-export function Outcome({ study }: { study: CaseStudy }) {
+export function Outcomes({ study }: { study: CaseStudy }) {
   return (
-    <Section number="05" title="Where it stands">
+    <Section number="04" title="Outcomes">
       <Reveal className={contentColumns}>
-        <p className={`text-lg leading-relaxed ${body}`}>{study.outcome}</p>
+        <p className={`max-w-3xl text-base leading-relaxed ${body}`}><HighlightText text={study.outcome.summary} /></p>
       </Reveal>
-      <Reveal className={contentColumns}>
-        <dl
-          className={`grid gap-x-6 gap-y-6 border-t pt-8 sm:grid-cols-2 ${line}`}
-        >
-          {study.stack.map((group) => (
-            <div key={group.label}>
-              <dt className={label}>{group.label}</dt>
-              <dd className="mt-2 text-sm">{group.items.join(", ")}</dd>
+      <ScrollFocus focusPosition={0.68} className={`${contentColumns} mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6`}>
+        {study.outcome.results.map((result, index) => (
+          <article
+            key={result.title}
+            data-scroll-focus-item
+            className={`outcome-card group relative flex min-h-52 flex-col overflow-hidden rounded-2xl border p-5 transition-[box-shadow,border-color,background-color] duration-300 sm:p-6 ${index === 0 ? "border-neutral-800 bg-neutral-900 text-white dark:border-neutral-700 dark:bg-neutral-900 sm:col-span-2 lg:col-span-3 lg:row-span-2" : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950 sm:col-span-1 lg:col-span-3"} ${index >= 3 ? "lg:col-span-2" : ""}`}
+          >
+            <div className="relative z-10">
+              {index === 0 ? (
+                <>
+                      <p className="mt-2 text-[clamp(48px,7vw,82px)] font-medium leading-none tracking-[-0.06em]">Up to 98%</p>
+                  <h3 className="mt-2 text-lg font-medium">fewer missing orders</h3>
+                </>
+              ) : (
+                <h3 className="mt-5 text-lg font-semibold tracking-tight"><HighlightText text={result.title} /></h3>
+              )}
             </div>
-          ))}
-        </dl>
+            <p className={`relative z-10 mt-auto pt-4 text-sm leading-relaxed ${index === 0 ? "text-white/80" : body}`}>
+              {index === 0 ? result.detail : <HighlightText text={result.detail} />}
+            </p>
+          </article>
+        ))}
+      </ScrollFocus>
+      <Reveal className={contentColumns}>
+        <div className="rounded-2xl border-l-2 border-neutral-400 bg-neutral-50 px-5 py-4 dark:border-neutral-600 dark:bg-neutral-950">
+          <p className={label}>What I learnt</p>
+          <p className={`mt-2 text-sm leading-relaxed ${body}`}>
+            I learnt to plan for recovery, data growth and resource use from the start. Working through failure cases with the team helped us keep the kitchen available when cloud services or partners were down.
+          </p>
+        </div>
       </Reveal>
     </Section>
   );

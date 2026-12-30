@@ -1,8 +1,17 @@
 import { ArrowUpIcon } from "@/components/icons";
 import { contentColumns, PageGrid } from "@/components/page-grid";
 import { profile } from "@/lib/profile";
+import { cacheLife } from "next/cache";
 
-export function Footer() {
+async function getCurrentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
+export async function Footer() {
+  const currentYear = await getCurrentYear();
+
   return (
     <footer className="pb-10">
       <PageGrid>
@@ -10,7 +19,7 @@ export function Footer() {
           className={`${contentColumns} flex items-center justify-between gap-4 text-sm text-neutral-500 dark:text-neutral-400`}
         >
           <p>
-            &copy; {new Date().getFullYear()} Made by {profile.name}
+            &copy; {currentYear} Made by {profile.name}
           </p>
           <a
             href="#main-content"

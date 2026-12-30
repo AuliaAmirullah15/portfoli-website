@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 
 const sections = [
   ["Overview", "case-section-01"],
-  ["Architecture", "case-section-02"],
-  ["Key decisions", "case-section-03"],
-  ["The screens", "case-section-04"],
-  ["Outcome", "case-section-05"],
+  ["Problems", "case-section-02"],
+  ["Solution", "case-section-03"],
+  ["Outcomes", "case-section-04"],
 ] as const;
 
 export function SectionNavLinks() {

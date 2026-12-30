@@ -2,11 +2,10 @@ import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/icons";
 import { contentColumns, PageGrid, wideColumns } from "@/components/page-grid";
 import {
-  Architecture,
-  Decisions,
-  Outcome,
+  Outcomes,
   Overview,
-  Screens,
+  Problems,
+  Solution,
 } from "@/components/case-study/sections";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { HeroCarousel } from "@/components/case-study/hero-carousel";
@@ -60,13 +59,11 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
           <HeroCarousel
             slides={[
               { image: study.hero.image, alt: study.hero.alt, text: study.tagline },
-              ...study.screens.flatMap((group) =>
-                group.figures.map((figure) => ({
-                  image: figure.image,
-                  alt: figure.caption,
-                  text: figure.caption,
-                })),
-              ).slice(0, 5),
+              ...study.highlights.map((figure) => ({
+                image: figure.image,
+                alt: figure.caption,
+                text: figure.caption,
+              })),
             ]}
           />
         </div>
@@ -75,7 +72,7 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
       <div className="relative mx-auto w-full max-w-[calc(1440px+3rem)] px-6">
         <nav
           aria-label="Case study sections"
-          className="relative z-10 hidden w-fit [margin-left:calc((100%-268px)/12+20px)] -mb-[180px] pt-8 xl:sticky xl:top-8 xl:block"
+          className="relative z-10 hidden w-[90px] -mb-[180px] pt-8 xl:sticky xl:top-8 xl:block"
         >
           <div className="translate-y-32">
             <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">
@@ -85,10 +82,9 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
           </div>
         </nav>
         <Overview study={study} />
-        <Architecture study={study} />
-        <Decisions study={study} />
-        <Screens study={study} />
-        <Outcome study={study} />
+        <Problems study={study} />
+        <Solution study={study} />
+        <Outcomes study={study} />
       </div>
 
       <PageGrid className="mt-16">

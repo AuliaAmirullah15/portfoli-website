@@ -75,6 +75,47 @@
   animation: carousel-progress 5s linear forwards;
 }
 
+[data-scroll-focus-enhanced="true"] [data-scroll-focus-item] {
+  opacity: 0.78;
+  --scroll-focus-shift: 8px;
+  transform: translateY(var(--scroll-focus-shift)) scale(0.99);
+  transition:
+    opacity 440ms ease,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 440ms ease,
+    box-shadow 440ms ease,
+    background-color 440ms ease;
+}
+
+[data-scroll-focus-enhanced="true"] [data-scroll-focus-item][data-scroll-focus-active="true"] {
+  opacity: 1;
+  --scroll-focus-shift: 0px;
+  transform: translateY(var(--scroll-focus-shift)) scale(1.01);
+  border-color: rgb(217 119 6 / 95%);
+  box-shadow: 0 16px 40px rgb(217 119 6 / 16%);
+}
+
+[data-scroll-focus-enhanced="true"] .problem-reading-step[data-scroll-focus-active="true"] {
+  background-color: #fffdf8;
+}
+
+:root.dark [data-scroll-focus-enhanced="true"] .problem-reading-step[data-scroll-focus-active="true"] {
+  background-color: #17140f;
+}
+
+[data-scroll-focus-enhanced="true"] .outcome-card[data-scroll-focus-active="true"] {
+  --scroll-focus-shift: -4px;
+  transform: translateY(var(--scroll-focus-shift)) scale(1.018);
+  border-color: rgb(217 119 6 / 90%);
+  box-shadow: 0 16px 40px rgb(217 119 6 / 16%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-focus-enhanced="true"] [data-scroll-focus-item] {
+    transition: none;
+  }
+}
+
 :root.dark {
   --background: #0a0a0a;
   --foreground: #ededed;

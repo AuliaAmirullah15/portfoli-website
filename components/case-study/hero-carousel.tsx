@@ -54,7 +54,7 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
             </button>
           ))}
         </div>
-        <span className="shrink-0 font-mono text-[10px] text-neutral-500">{String(index + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</span>
+        <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">Image {index + 1} of {slides.length}</span>
       </div>
     </section>
   );

@@ -80,7 +80,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             <div
               key={p.id}
               aria-hidden={i !== index}
-              className={`relative aspect-[4/3] w-[var(--slide-w)] shrink-0 overflow-hidden rounded-2xl transition-[opacity,scale] duration-700 ease-out motion-reduce:transition-none ${
+              className={`relative aspect-[4/3] w-[var(--slide-w)] shrink-0 overflow-hidden rounded-2xl bg-neutral-100 transition-[opacity,scale] duration-700 ease-out motion-reduce:transition-none dark:bg-neutral-900 ${
                 i === index ? "opacity-100" : "scale-95 opacity-40"
               }`}
             >
@@ -88,6 +88,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 src={p.image}
                 alt={`${p.title} preview`}
                 fill
+                placeholder={p.image.blurDataURL ? "blur" : "empty"}
                 sizes="(min-width: 1024px) 710px, (min-width: 768px) 66vw, 100vw"
                 draggable={false}
                 className="object-cover"

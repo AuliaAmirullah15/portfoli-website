@@ -233,7 +233,7 @@ export function Problems({ study }: { study: CaseStudy }) {
                 <div className="overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800">
                   {problem.image ? (
                     <figure className="bg-neutral-100 dark:bg-neutral-900">
-                      <Image src={problem.image.image} alt={problem.image.caption} sizes="(min-width: 768px) 420px, 100vw" className={`${kiosk ? "h-48" : "h-44"} w-full object-contain`} />
+                      <Image src={problem.image.image} alt={problem.image.caption} placeholder={problem.image.image.blurDataURL ? "blur" : "empty"} sizes="(min-width: 768px) 420px, 100vw" className={`${kiosk ? "h-48" : "h-44"} w-full object-contain`} />
                       <figcaption className="px-3 pb-2 text-[10px] leading-relaxed text-neutral-500 dark:text-neutral-400">{problem.image.caption}</figcaption>
                     </figure>
                   ) : <ProblemSketch index={index} />}

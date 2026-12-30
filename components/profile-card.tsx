@@ -12,11 +12,12 @@ export function ProfileCard() {
       <PageGrid>
         <div className={contentColumns}>
           <div className="flex items-start justify-between">
-            <div className="size-24 overflow-hidden rounded-2xl">
+            <div className="size-24 overflow-hidden rounded-2xl bg-neutral-100 dark:bg-neutral-900">
               <Image
                 src={profilePhoto}
                 alt={`Portrait of ${profile.name}`}
                 priority
+                placeholder="blur"
                 className="size-full origin-[53%_50%] scale-[1.3] object-cover"
               />
             </div>

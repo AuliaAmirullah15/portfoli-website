@@ -102,6 +102,21 @@
   display: none;
 }
 
+.loading-skeleton {
+  overflow: hidden;
+  position: relative;
+  background-color: #f1efeb;
+}
+
+:root.dark .loading-skeleton {
+  background-color: #191817;
+}
+
+@keyframes loading-skeleton-sweep {
+  from { translate: -110% 0; }
+  to { translate: 110% 0; }
+}
+
 @keyframes page-load-reveal {
   from {
     transform: translateX(0);
@@ -125,6 +140,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .loading-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 28%, rgb(255 255 255 / 52%) 50%, transparent 72%);
+    animation: loading-skeleton-sweep 1.8s ease-in-out infinite;
+  }
+
+  :root.dark .loading-skeleton::after {
+    background: linear-gradient(105deg, transparent 28%, rgb(255 255 255 / 6%) 50%, transparent 72%);
+  }
+
   .page-load-wipe {
     display: block;
     z-index: 99;

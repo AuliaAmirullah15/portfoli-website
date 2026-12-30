@@ -147,6 +147,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
               src={project.image}
               alt=""
               fill
+              placeholder={project.image.blurDataURL ? "blur" : "empty"}
               sizes={`${PREVIEW_WIDTH}px`}
               className={`object-cover transition-opacity ${smooth} ${
                 project.id === activeId ? "opacity-100" : "opacity-0"

@@ -1,7 +1,7 @@
 "use client";
 
+import { ProjectLink } from "@/components/project-page-transition";
 import Image from "next/image";
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
 import { contentColumns, PageGrid } from "@/components/page-grid";
@@ -103,7 +103,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         >
           <h3
             key={`${project.id}-title`}
-            className="animate-fade-in flex items-center gap-3 text-lg font-semibold motion-reduce:animate-none"
+            className="text-arrival flex items-center gap-3 text-lg font-semibold"
           >
             <ProjectLogo project={project} />
             {project.title}
@@ -131,19 +131,19 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
           <p
             key={`${project.id}-description`}
             aria-live="polite"
-            className="animate-fade-in col-span-2 leading-relaxed text-neutral-700 motion-reduce:animate-none dark:text-neutral-300"
+            className="text-arrival col-span-2 leading-relaxed text-neutral-700 dark:text-neutral-300"
           >
             {project.description}
           </p>
           {project.caseStudy && (
-            <Link
+            <ProjectLink
               key={`${project.id}-link`}
               href={`/work/${project.id}`}
               className="animate-fade-in col-span-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-foreground px-4 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-foreground hover:text-background motion-reduce:animate-none"
             >
               View case study
               <ArrowRightIcon className="size-4" />
-            </Link>
+            </ProjectLink>
           )}
         </div>
       </PageGrid>

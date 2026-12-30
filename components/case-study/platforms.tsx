@@ -1,0 +1,52 @@
+import Image from "next/image";
+import azure from "@/assets/images/logos/platforms/azure.svg";
+import azureDevOps from "@/assets/images/logos/platforms/azuredevops.svg";
+import dotnet from "@/assets/images/logos/platforms/dotnetcore.svg";
+import flutter from "@/assets/images/logos/platforms/flutter.svg";
+import kubernetes from "@/assets/images/logos/platforms/kubernetes.svg";
+import linux from "@/assets/images/logos/platforms/linux.svg";
+import mongo from "@/assets/images/logos/platforms/mongodb.svg";
+import nats from "@/assets/images/logos/platforms/nats.svg";
+import terraform from "@/assets/images/logos/platforms/terraform.svg";
+import ubuntu from "@/assets/images/logos/platforms/ubuntu.svg";
+
+const platforms = {
+  flutter: { name: "Flutter and Dart", role: "Power the app screens", icon: flutter },
+  dotnet: { name: ".NET and C#", role: "Power the backend services", icon: dotnet },
+  ubuntu: { name: "Ubuntu Core", role: "Runs the kiosk hardware", icon: ubuntu },
+  linux: { name: "Linux", role: "Runs the shop hardware", icon: linux },
+  kubernetes: { name: "Kubernetes", role: "Manages running services", icon: kubernetes },
+  nats: { name: "NATS and JetStream", role: "Moves orders between systems", icon: nats },
+  azure: { name: "Microsoft Azure", role: "Hosts cloud services and Service Bus", icon: azure },
+  cosmos: { name: "Azure Cosmos DB for MongoDB", role: "Stores orders and updates awaiting delivery", icon: mongo },
+  azureDevOps: { name: "Azure DevOps", role: "Builds and publishes kiosk updates", icon: azureDevOps },
+  terraform: { name: "Terraform", role: "Sets up and updates infrastructure", icon: terraform },
+};
+
+export type PlatformId = keyof typeof platforms;
+
+export function CaseStudyPlatforms({ ids }: { ids: PlatformId[] }) {
+  return (
+    <div role="group" aria-label="Technology used">
+      <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+        Technology used
+      </p>
+      <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        {ids.map((id) => {
+          const { name, role, icon } = platforms[id];
+          return (
+            <li key={id} className="flex min-w-0 items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-100">
+                <Image src={icon} alt="" width={23} height={23} className="size-[23px] object-contain" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold">{name}</p>
+                <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">{role}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

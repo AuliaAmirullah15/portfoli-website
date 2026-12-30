@@ -3,12 +3,19 @@
 import Image, { type StaticImageData } from "next/image";
 import { useEffect, useState } from "react";
 
-type Slide = { image: StaticImageData; text: string; alt: string };
+type Slide = {
+  images?: { image: StaticImageData; alt: string }[];
+  image?: StaticImageData;
+  text: string;
+  alt: string;
+};
 
 export function HeroCarousel({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const slide = slides[index];
+  const activeIndex = slides.length > 0 ? index % slides.length : 0;
+  const slide = slides[activeIndex];
+  const images = slide?.images ?? (slide?.image ? [{ image: slide.image, alt: slide.alt }] : []);
 
   useEffect(() => {
     if (paused || slides.length < 2) return;
@@ -17,6 +24,8 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
     }, 5000);
     return () => window.clearInterval(timer);
   }, [paused, slides.length]);
+
+  if (!slide || images.length === 0) return null;
 
   return (
     <section
@@ -30,31 +39,39 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
       }}
       className="relative"
     >
-      <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-950 dark:border-neutral-800">
-        <Image
-          key={`${index}-${slide.alt}`}
-          src={slide.image}
-          alt={slide.alt}
-          priority={index === 0}
-          placeholder="blur"
-          sizes="(min-width: 1024px) 1180px, 100vw"
-          className="animate-fade-in h-auto w-full motion-reduce:animate-none"
-        />
+      <div className="relative h-[480px] overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 sm:h-[560px] lg:h-[640px]">
+        <div className={`grid h-full items-center ${images.length > 1 ? "grid-cols-2 gap-4 px-5 sm:gap-8 sm:px-10 lg:gap-12 lg:px-16" : "grid-cols-1 px-6 sm:px-10"} py-6`}>
+          {images.map((item) => (
+            <div key={`${index}-${item.alt}`} className="relative h-full min-w-0">
+              <div className="absolute inset-3 sm:inset-4">
+                <Image
+                  fill
+                  src={item.image}
+                  alt={item.alt}
+                  priority={index === 0}
+                  placeholder="blur"
+                  sizes={images.length > 1 ? "(min-width: 1024px) 520px, 45vw" : "(min-width: 1024px) 1180px, 100vw"}
+                  className="animate-fade-in object-contain motion-reduce:animate-none"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <p key={slide.text} aria-live="polite" className="animate-fade-in mt-4 max-w-3xl text-sm leading-relaxed text-neutral-600 motion-reduce:animate-none dark:text-neutral-300 sm:text-base">
+      <p key={slide.text} aria-live="polite" className="text-arrival mt-4 max-w-3xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-base">
         {slide.text}
       </p>
       <div className="mt-4 flex items-center justify-between gap-4">
-        <div className="flex flex-1 gap-1.5" aria-label={`Slide ${index + 1} of ${slides.length}`}>
+        <div className="flex flex-1 gap-1.5" aria-label={`Slide ${activeIndex + 1} of ${slides.length}`}>
           {slides.map((item, i) => (
-            <button key={`${item.alt}-${i}`} type="button" aria-label={`Show slide ${i + 1}: ${item.alt}`} aria-current={i === index ? "true" : undefined} onClick={() => setIndex(i)} className="group h-3 flex-1 py-1">
+            <button key={`${item.alt}-${i}`} type="button" aria-label={`Show slide ${i + 1}: ${item.alt}`} aria-current={i === activeIndex ? "true" : undefined} onClick={() => setIndex(i)} className="group h-3 flex-1 py-1">
               <span className="block h-0.5 overflow-hidden rounded-full bg-neutral-300 dark:bg-neutral-700">
-                {i === index && <span key={`${i}-${index}`} className={`block h-full bg-foreground ${paused ? "w-full" : "animate-carousel-progress"}`} />}
+                {i === activeIndex && <span key={`${i}-${activeIndex}`} className={`block h-full bg-foreground ${paused ? "w-full" : "animate-carousel-progress"}`} />}
               </span>
             </button>
           ))}
         </div>
-        <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">Image {index + 1} of {slides.length}</span>
+        <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">Image {activeIndex + 1} of {slides.length}</span>
       </div>
     </section>
   );

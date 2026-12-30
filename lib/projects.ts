@@ -41,11 +41,12 @@ export const projects: Project[] = [
     id: "greggs-kiosk",
     title: "Greggs Kiosk",
     description:
-      "Customer-facing self-service kiosk running on Linux across Greggs stores. I joined as one of the first developers, shaped the early prototype, and led development of reusable order-sharing, loyalty and promotions packages which are now adopted by POS and drive-through teams.",
+      "Customer-facing self-service kiosk on Linux, with shared order, loyalty and promotion packages adopted by POS and drive-through. I helped shape the early prototype and introduced NATS request/reply writes with JetStream-backed KV reads.",
     image: greggsKiosk,
     logo: greggsLogo,
     kind: "App",
     status: "Live",
+    caseStudy: true,
   },
   {
     id: "greggs-website",

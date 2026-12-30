@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" fill="none">
+  <rect width="720" height="380" rx="28" fill="#F5F1E9"/>
+  <path d="M235 177h72m-16-16 16 16-16 16m167-16h72m-16-16 16 16-16 16" stroke="#928A7D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="35" y="76" width="198" height="228" rx="24" fill="#FFFDF8" stroke="#D9D1C5" stroke-width="3"/>
+  <rect x="72" y="117" width="80" height="91" rx="10" fill="#DCE9E5" stroke="#285A50" stroke-width="3"/>
+  <rect x="92" y="101" width="80" height="91" rx="10" fill="#FFFDF8" stroke="#285A50" stroke-width="3"/>
+  <path d="M111 132h42m-42 17h42m-42 17h27" stroke="#D79526" stroke-width="5" stroke-linecap="round"/>
+  <text x="67" y="252" fill="#292821" font-family="Arial,sans-serif" font-size="21" font-weight="700">Dart packages</text>
+  <rect x="310" y="76" width="180" height="228" rx="24" fill="#173C42"/>
+  <path d="M356 136h88l-10 61h-68z" fill="#F4CB73"/>
+  <path d="M356 136l17-25h54l17 25m-53 0v61" stroke="#FFF7E6" stroke-width="5" stroke-linejoin="round"/>
+  <text x="348" y="252" fill="#FFFDF8" font-family="Arial,sans-serif" font-size="24" font-weight="700">OnePub</text>
+  <rect x="493" y="76" width="192" height="228" rx="24" fill="#DCE9E5"/>
+  <rect x="531" y="111" width="116" height="79" rx="9" fill="#FFFDF8" stroke="#285A50" stroke-width="4"/>
+  <path d="M518 203h143l-12 15H530z" fill="#285A50"/>
+  <text x="535" y="246" fill="#285A50" font-family="Arial,sans-serif" font-size="19" font-weight="700">Kiosk · POS</text>
+  <text x="518" y="271" fill="#285A50" font-family="Arial,sans-serif" font-size="19" font-weight="700">drive-through</text>
+</svg>

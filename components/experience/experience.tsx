@@ -8,7 +8,7 @@ export function Experience() {
     <section aria-labelledby="experience-title" className="pb-16">
       <PageGrid>
         <div className={contentColumns}>
-          <Reveal>
+          <Reveal animate>
             <h2
               id="experience-title"
               className="text-xl font-normal tracking-tight"
@@ -23,13 +23,16 @@ export function Experience() {
                 key={company.name}
                 className="transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/exp:opacity-50 group-hover/exp:hover:opacity-100 motion-reduce:transition-none"
               >
-                <Reveal>
+                <Reveal animate>
                   <h3 className="flex items-center gap-3 text-lg font-semibold">
-                    <Image
-                      src={company.logo}
-                      alt=""
-                      className="h-8 w-auto shrink-0 scale-50 rounded-lg opacity-0 transition-[scale,opacity] delay-200 duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-data-[visible=true]/reveal:scale-100 group-data-[visible=true]/reveal:opacity-100 motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:transition-none"
-                    />
+                    <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white p-1 dark:border-neutral-700">
+                      <Image
+                        src={company.logo}
+                        alt=""
+                        sizes="32px"
+                        className="size-8 object-contain"
+                      />
+                    </span>
                     {company.name}
                   </h3>
                 </Reveal>
@@ -37,7 +40,8 @@ export function Experience() {
                   {company.roles.map((role, i) => (
                     <Reveal
                       key={`${role.title}-${role.period}`}
-                      delay={120 + i * 120}
+                      animate
+                      delay={Math.min(i * 45, 90)}
                     >
                       <div className="flex items-baseline justify-between gap-4">
                         <p className="font-medium">{role.title}</p>

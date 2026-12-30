@@ -1,7 +1,7 @@
 "use client";
 
+import { ProjectLink } from "@/components/project-page-transition";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { contentColumns, PageGrid } from "@/components/page-grid";
@@ -46,9 +46,9 @@ function ProjectRow({ project }: { project: Project }) {
 
   if (project.caseStudy) {
     return (
-      <Link href={`/work/${project.id}`} className={className}>
+      <ProjectLink href={`/work/${project.id}`} className={className}>
         {content}
-      </Link>
+      </ProjectLink>
     );
   }
 

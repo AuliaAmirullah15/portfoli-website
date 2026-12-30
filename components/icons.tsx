@@ -2,6 +2,46 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
+export function ProjectIcon({ slug, ...props }: IconProps & { slug: string }) {
+  const artwork = slug === "kitchen-management-system" ? (
+    <>
+      <rect width="40" height="40" rx="11" className="fill-blue-100 dark:fill-blue-950" />
+      <path d="M20 27v5m-6 0h12" className="stroke-blue-800 dark:stroke-blue-200" strokeWidth="2" />
+      <rect x="7" y="9" width="26" height="19" rx="3" className="fill-blue-800 dark:fill-blue-700" />
+      <rect x="9" y="11" width="22" height="14" rx="1.5" className="fill-blue-50" />
+      <rect x="11" y="14" width="4" height="8" rx="1" className="fill-blue-500" />
+      <rect x="18" y="14" width="4" height="6" rx="1" className="fill-amber-400" />
+      <rect x="25" y="14" width="4" height="8" rx="1" className="fill-blue-200" />
+    </>
+  ) : slug === "greggs-kiosk" ? (
+    <>
+      <rect width="40" height="40" rx="11" className="fill-amber-100 dark:fill-amber-950" />
+      <rect x="12" y="5" width="16" height="28" rx="3" className="fill-amber-600 dark:fill-amber-500" />
+      <rect x="14" y="8" width="12" height="15" rx="2" className="fill-amber-50" />
+      <rect x="16" y="10" width="8" height="4" rx="1" className="fill-orange-300" />
+      <path d="M17 17h6m-6 3h4" className="stroke-amber-600" strokeWidth="1.3" />
+      <rect x="18" y="26" width="4" height="2" rx="1" className="fill-amber-100 dark:fill-amber-50" />
+      <path d="M10 34h20" className="stroke-amber-800 dark:stroke-amber-200" strokeWidth="2" />
+    </>
+  ) : (
+    <>
+      <rect width="40" height="40" rx="11" className="fill-violet-100 dark:fill-violet-950" />
+      <rect x="7" y="9" width="26" height="22" rx="3.5" className="fill-violet-700" />
+      <path d="M9 16h22v11a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" className="fill-violet-50" />
+      <circle cx="12" cy="12.5" r="1" className="fill-rose-300" />
+      <circle cx="16" cy="12.5" r="1" className="fill-amber-200" />
+      <rect x="12" y="19" width="6" height="7" rx="1" className="fill-violet-300" />
+      <path d="M21 20h6m-6 4h5" className="stroke-violet-600" strokeWidth="1.4" />
+    </>
+  );
+
+  return (
+    <svg viewBox="0 0 40 40" fill="none" strokeLinecap="round" aria-hidden="true" {...props}>
+      {artwork}
+    </svg>
+  );
+}
+
 export function LinkedInIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>

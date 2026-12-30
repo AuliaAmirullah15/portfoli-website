@@ -1,6 +1,9 @@
+import { ProjectLink } from "@/components/project-page-transition";
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { contentColumns, PageGrid, wideColumns } from "@/components/page-grid";
+import { HighlightText } from "@/components/case-study/highlight-text";
 import { Reveal } from "@/components/reveal";
 import { SolutionWalkthrough } from "@/components/case-study/solution-walkthrough";
 import { ScrollFocus } from "@/components/case-study/scroll-focus";
@@ -10,48 +13,6 @@ const muted = "text-neutral-500 dark:text-neutral-400";
 const body = "text-neutral-700 dark:text-neutral-300";
 const line = "border-neutral-200 dark:border-neutral-800";
 const label = `font-mono text-[11px] font-medium uppercase tracking-[0.14em] ${muted}`;
-const highlightedTerms = [
-  "one screen for orders",
-  "one screen for every order",
-  "one kitchen workflow",
-  "Greggs order model",
-  "loosely coupled partner services",
-  "loosely coupled services",
-  "new channels are easier to add",
-  "local processing",
-  "durable messages",
-  "through failures",
-  "after failures",
-  "NATS JetStream",
-  "NAK",
-  "replay",
-  "fire-and-forget",
-  "NATS KV",
-  "outbox",
-  "Service Bus",
-  "jittered backoff",
-  "TLS connections",
-  "TLS connection",
-  "HMAC",
-  "2,178 shops",
-  "98%",
-  "500 shops",
-  "1,500+",
-  "out-of-memory",
-  "three days",
-  "indexes",
-  "indexing",
-  "partitions",
-  "sharding",
-];
-const highlightedPattern = new RegExp(
-  `(${highlightedTerms
-    .slice()
-    .sort((a, b) => b.length - a.length)
-    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("|")})`,
-  "gi",
-);
 const designResponses = [
   "I architected one kitchen app, independent partner microservices and TLS connections from the services and each shop backend to the NATS cloud hub.",
   "With order handling running locally, I chose NATS JetStream for durable messages and replay, so the shop consumer can resume its pull and catch up after a disconnect.",
@@ -75,26 +36,11 @@ const overviewCards = [
   { label: "The design", headline: "Loosely coupled services", detail: "One order model for the kitchen, with room for more channels." },
   { label: "In use", headline: "2,178 shops", detail: "Live across Greggs shops on 25 December 2026." },
 ];
-
-function HighlightText({ text }: { text: string }) {
-  const terms = new Set(highlightedTerms.map((term) => term.toLowerCase()));
-  return (
-    <>
-      {text.split(highlightedPattern).map((part, index) =>
-        terms.has(part.toLowerCase()) ? (
-          <strong
-            key={`${part}-${index}`}
-            className="rounded-sm bg-amber-400/20 px-0.5 font-semibold text-neutral-900 dark:bg-amber-300/15 dark:text-neutral-100"
-          >
-            {part}
-          </strong>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
+const kioskOverviewCards = [
+  { label: "Customer journey", headline: "Browse to collect", detail: "Menu, customisation, dietary details, payment and order number." },
+  { label: "Shared features", headline: "Packages via OnePub", detail: "Order sharing, loyalty, promotions and analytics shared across Kiosk, POS and drive-through." },
+  { label: "Live footprint", headline: "7 shops", detail: "The kiosk is running across seven Greggs shops." },
+];
 
 function ProblemSketch({ index }: { index: number }) {
   const panel = "rounded-xl bg-neutral-50 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200";
@@ -223,7 +169,7 @@ function Section({
       className={`mt-20 scroll-mt-10 border-t pt-12 ${line}`}
     >
       <PageGrid className="gap-y-8">
-        <Reveal className={contentColumns}>
+        <Reveal animate className={contentColumns}>
           <h2 id={id} className="text-3xl font-medium tracking-tight">{title}</h2>
         </Reveal>
         {children}
@@ -233,11 +179,12 @@ function Section({
 }
 
 export function Overview({ study }: { study: CaseStudy }) {
+  const cards = study.slug === "greggs-kiosk" ? kioskOverviewCards : overviewCards;
   return (
     <Section number="01" title="Overview">
       <Reveal className={contentColumns}>
         <div className="grid gap-3 sm:grid-cols-3">
-          {overviewCards.map((card, index) => (
+          {cards.map((card, index) => (
             <article key={card.label} className={`rounded-2xl border p-5 sm:p-6 ${index === 2 ? "border-neutral-800 bg-neutral-900 text-white dark:border-neutral-700" : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"}`}>
               <p className={`font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${index === 2 ? "text-white/65" : label}`}>{card.label}</p>
               <h3 className="mt-4 text-2xl font-semibold tracking-tight">{card.headline}</h3>
@@ -245,38 +192,59 @@ export function Overview({ study }: { study: CaseStudy }) {
             </article>
           ))}
         </div>
-        <div className={`mt-5 max-w-3xl space-y-4 text-base leading-relaxed ${body}`}>
+        <Reveal animate className={`mt-5 max-w-3xl space-y-4 text-base leading-relaxed ${body}`}>
           {study.overview.paragraphs.map((paragraph) => (
-            <p key={paragraph}><HighlightText text={paragraph} /></p>
+            <p key={paragraph}><HighlightText kiosk={study.slug === "greggs-kiosk"} text={paragraph} /></p>
           ))}
-        </div>
+        </Reveal>
       </Reveal>
     </Section>
   );
 }
 
 export function Problems({ study }: { study: CaseStudy }) {
+  const kiosk = study.slug === "greggs-kiosk";
+  const scopes = kiosk
+    ? ["Customer flow", "Shared features", "Order contract", "Accessibility", "Allergen guide", "Shop delivery"]
+    : problemScopes;
+  const responses = kiosk
+    ? [
+        "I shaped the browse-to-collect prototype, including meal deals and upselling; it later informed the UI/UX designer’s design.",
+        "I extracted the existing POS logic into versioned packages, integrated publishing with OnePub, and deployed releases for Kiosk, POS and drive-through to reuse.",
+        "I led the shared Flutter order model package, published to OnePub for Kiosk, POS and drive-through.",
+        "I helped build an accessibility mode that moves the interactive controls into the lower half of the screen.",
+        "I gave the app a stable local URL through HAProxy. When the guide moves, we roll out the new route by cohort through the kiosk’s system configuration.",
+        "We published kiosk snaps through Azure DevOps and rolled them out by cohort. Each Ubuntu Core kiosk refreshed from its assigned Snap Store channel overnight.",
+      ]
+    : designResponses;
   return (
     <Section number="02" title="Problems">
       <Reveal className={contentColumns}>
-        <p className={`max-w-3xl text-sm leading-relaxed ${muted}`}>
-          These are the problems we set out to fix.
-        </p>
+        <Reveal animate delay={50}>
+          <p className={`max-w-3xl text-sm leading-relaxed ${muted}`}>
+            These are the problems we set out to fix.
+          </p>
+        </Reveal>
         <ScrollFocus>
           <ol className="space-y-5">
             {study.problems.map((problem, index) => (
               <li key={problem.title} className="scroll-mt-12">
-                <article data-scroll-focus-item className="problem-reading-step grid gap-5 rounded-3xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950 sm:p-6 md:grid-cols-[minmax(260px,0.8fr)_1.2fr] md:items-center md:gap-8 lg:p-8">
+                <article data-scroll-focus-item className={`problem-reading-step grid gap-5 rounded-3xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950 sm:p-6 ${kiosk ? "md:grid-cols-[minmax(260px,0.9fr)_1.1fr] lg:grid-cols-[minmax(300px,0.9fr)_1.1fr]" : "md:grid-cols-[minmax(260px,0.8fr)_1.2fr]"} md:items-center md:gap-8 lg:p-8`}>
                 <div className="overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800">
-                  <ProblemSketch index={index} />
+                  {problem.image ? (
+                    <figure className="bg-neutral-100 dark:bg-neutral-900">
+                      <Image src={problem.image.image} alt={problem.image.caption} sizes="(min-width: 768px) 420px, 100vw" className={`${kiosk ? "h-48" : "h-44"} w-full object-contain`} />
+                      <figcaption className="px-3 pb-2 text-[10px] leading-relaxed text-neutral-500 dark:text-neutral-400">{problem.image.caption}</figcaption>
+                    </figure>
+                  ) : <ProblemSketch index={index} />}
                 </div>
                 <div className="py-1">
-                    <p className={label}>{problemScopes[index]}</p>
+                    <p className={label}>{scopes[index]}</p>
                   <h3 className="mt-2 text-2xl font-medium leading-tight tracking-tight">{problem.title}</h3>
-                  <p className={`mt-3 text-sm leading-relaxed ${body}`}><HighlightText text={problem.detail} /></p>
+                  <p className={`mt-3 text-sm leading-relaxed ${body}`}><HighlightText kiosk={study.slug === "greggs-kiosk"} text={problem.detail} /></p>
                   <div className="mt-4">
                     <span className="inline-flex rounded-full bg-amber-400/20 px-2.5 py-1 text-[10px] font-semibold text-neutral-800 dark:bg-amber-300/15 dark:text-neutral-100">My response</span>
-                    <p className={`mt-2 text-sm leading-relaxed ${body}`}><HighlightText text={designResponses[index]} /></p>
+                    <p className={`mt-2 text-sm leading-relaxed ${body}`}><HighlightText kiosk={study.slug === "greggs-kiosk"} text={responses[index]} /></p>
                   </div>
                 </div>
                 </article>
@@ -292,9 +260,9 @@ export function Problems({ study }: { study: CaseStudy }) {
 export function Solution({ study }: { study: CaseStudy }) {
   return (
     <Section number="03" title="Solution">
-      <Reveal className={contentColumns}>
+      <Reveal animate delay={50} className={contentColumns}>
         <p className={`text-base leading-relaxed ${body}`}>
-          <HighlightText text={study.solution.intro} />
+          <HighlightText kiosk={study.slug === "greggs-kiosk"} text={study.solution.intro} />
         </p>
       </Reveal>
       <Reveal className={wideColumns}>
@@ -302,10 +270,20 @@ export function Solution({ study }: { study: CaseStudy }) {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className={label}>Architecture walkthrough</p>
-              <h3 className="mt-1 text-xl font-medium tracking-tight">How an order moves through the system</h3>
+              <h3 className="mt-1 text-xl font-medium tracking-tight">{study.slug === "greggs-kiosk" ? "From kiosk checkout to the kitchen" : "How an order moves through the system"}</h3>
             </div>
           </div>
           <SolutionWalkthrough study={study} />
+          {study.slug === "greggs-kiosk" ? (
+            <ProjectLink href="/work/kitchen-management-system" className="group flex flex-col rounded-2xl border border-neutral-200 bg-neutral-50 p-5 transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+              <div>
+                <p className={label}>What came next</p>
+                <h4 className="mt-2 text-lg font-semibold tracking-tight">The Kitchen Management System</h4>
+                <p className={`mt-2 max-w-2xl text-sm leading-relaxed ${muted}`}>The later KMS work replaced the five-second poll with WebSocket updates and extended order messaging across Azure and the shop edge.</p>
+              </div>
+              <span className="mt-4 shrink-0 text-sm font-semibold sm:mt-0">View KMS case study <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span></span>
+            </ProjectLink>
+          ) : (
           <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
             <p className={`mb-4 text-sm ${muted}`}>I’ve made two simulations to show these flows in more detail.</p>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -335,6 +313,7 @@ export function Solution({ study }: { study: CaseStudy }) {
               </Link>
             </div>
           </div>
+          )}
         </div>
       </Reveal>
     </Section>
@@ -342,10 +321,18 @@ export function Solution({ study }: { study: CaseStudy }) {
 }
 
 export function Outcomes({ study }: { study: CaseStudy }) {
+  const showMetric = study.slug === "kitchen-management-system";
+  const kiosk = study.slug === "greggs-kiosk";
+  const learnings = kiosk
+    ? [
+        "Visiting other retailers’ kiosks with the team gave us real customer journeys to compare. I learnt to use the prototype to make those discussions concrete and agree with stakeholders what the first release needed to do.",
+        "I learnt to follow the order beyond checkout. Reusing POS logic and the in-store order model through OnePub kept behaviour consistent across apps, while NATS request/reply let the kiosk detect when an order submission got no response. I also learnt to plan configuration changes as releases in their own right. Even moving the allergen guide still needed a rollout by shop cohort.",
+      ]
+    : ["I learnt to plan for recovery, data growth and resource use from the start. Working through failure cases with the team helped us keep the kitchen available when cloud services or partners were down."];
   return (
     <Section number="04" title="Outcomes">
-      <Reveal className={contentColumns}>
-        <p className={`max-w-3xl text-base leading-relaxed ${body}`}><HighlightText text={study.outcome.summary} /></p>
+      <Reveal animate delay={50} className={contentColumns}>
+        <p className={`max-w-3xl text-base leading-relaxed ${body}`}><HighlightText kiosk={study.slug === "greggs-kiosk"} text={study.outcome.summary} /></p>
       </Reveal>
       <ScrollFocus focusPosition={0.68} className={`${contentColumns} mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6`}>
         {study.outcome.results.map((result, index) => (
@@ -355,27 +342,29 @@ export function Outcomes({ study }: { study: CaseStudy }) {
             className={`outcome-card group relative flex min-h-52 flex-col overflow-hidden rounded-2xl border p-5 transition-[box-shadow,border-color,background-color] duration-300 sm:p-6 ${index === 0 ? "border-neutral-800 bg-neutral-900 text-white dark:border-neutral-700 dark:bg-neutral-900 sm:col-span-2 lg:col-span-3 lg:row-span-2" : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950 sm:col-span-1 lg:col-span-3"} ${index >= 3 ? "lg:col-span-2" : ""}`}
           >
             <div className="relative z-10">
-              {index === 0 ? (
+              {showMetric && index === 0 ? (
                 <>
-                      <p className="mt-2 text-[clamp(48px,7vw,82px)] font-medium leading-none tracking-[-0.06em]">Up to 98%</p>
+                  <p className="mt-2 text-[clamp(48px,7vw,82px)] font-medium leading-none tracking-[-0.06em]">Up to 98%</p>
                   <h3 className="mt-2 text-lg font-medium">fewer missing orders</h3>
                 </>
               ) : (
-                <h3 className="mt-5 text-lg font-semibold tracking-tight"><HighlightText text={result.title} /></h3>
+                <h3 className={`${index === 0 ? "mt-2" : "mt-5"} text-lg font-semibold tracking-tight`}><HighlightText kiosk={study.slug === "greggs-kiosk"} text={result.title} /></h3>
               )}
             </div>
             <p className={`relative z-10 mt-auto pt-4 text-sm leading-relaxed ${index === 0 ? "text-white/80" : body}`}>
-              {index === 0 ? result.detail : <HighlightText text={result.detail} />}
+              {index === 0 ? result.detail : <HighlightText kiosk={study.slug === "greggs-kiosk"} text={result.detail} />}
             </p>
           </article>
         ))}
       </ScrollFocus>
-      <Reveal className={contentColumns}>
+      <Reveal animate className={contentColumns}>
         <div className="rounded-2xl border-l-2 border-neutral-400 bg-neutral-50 px-5 py-4 dark:border-neutral-600 dark:bg-neutral-950">
           <p className={label}>What I learnt</p>
-          <p className={`mt-2 text-sm leading-relaxed ${body}`}>
-            I learnt to plan for recovery, data growth and resource use from the start. Working through failure cases with the team helped us keep the kitchen available when cloud services or partners were down.
-          </p>
+          {learnings.map((learning) => (
+            <p key={learning} className={`mt-2 text-sm leading-relaxed ${body}`}>
+              {kiosk ? <HighlightText kiosk text={learning} /> : learning}
+            </p>
+          ))}
         </div>
       </Reveal>
     </Section>

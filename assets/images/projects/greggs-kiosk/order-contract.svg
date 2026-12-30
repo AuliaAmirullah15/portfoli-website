@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" fill="none">
+  <rect width="720" height="380" rx="28" fill="#F5F1E9"/>
+  <path d="M247 177h45m-12-12 12 12-12 12m167-12h45m-12-12 12 12-12 12" stroke="#928A7D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="35" y="76" width="202" height="228" rx="24" fill="#FFFDF8" stroke="#D9D1C5" stroke-width="3"/>
+  <rect x="87" y="105" width="100" height="66" rx="9" stroke="#D79526" stroke-width="5"/>
+  <path d="M73 183h128m-85-12v12m42-12v12" stroke="#D79526" stroke-width="5" stroke-linecap="round"/>
+  <text x="136" y="235" text-anchor="middle" fill="#292821" font-family="Arial,sans-serif" font-size="20" font-weight="700">Flutter model</text>
+  <rect x="302" y="76" width="135" height="228" rx="24" fill="#173C42"/>
+  <path d="M337 135h65v61h-65zM337 135l32.5-21 32.5 21m-32.5 0v21" stroke="#F4CB73" stroke-width="5" stroke-linejoin="round"/>
+  <text x="369.5" y="235" text-anchor="middle" fill="#FFFDF8" font-family="Arial,sans-serif" font-size="20" font-weight="700">OnePub</text>
+  <rect x="502" y="76" width="183" height="228" rx="24" fill="#DCE9E5"/>
+  <rect x="524" y="105" width="108" height="69" rx="8" stroke="#285A50" stroke-width="5"/>
+  <path d="M511 187h134m-80-13v13m27-13v13" stroke="#285A50" stroke-width="5" stroke-linecap="round"/>
+  <text x="593.5" y="230" text-anchor="middle" fill="#285A50" font-family="Arial,sans-serif" font-size="19" font-weight="700">Kiosk, POS</text>
+  <text x="593.5" y="255" text-anchor="middle" fill="#285A50" font-family="Arial,sans-serif" font-size="19" font-weight="700">and drive-through</text>
+</svg>

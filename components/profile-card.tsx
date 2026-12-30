@@ -35,12 +35,12 @@ export function ProfileCard() {
           </div>
 
           <div className="mt-6 flex items-baseline gap-3">
-            <h1 id="profile-name" className="text-3xl font-bold tracking-tight">
+            <h1 id="profile-name" className="text-arrival page-title-arrival text-3xl font-bold tracking-tight">
               {profile.name}
             </h1>
             <GmtClock />
           </div>
-          <p className="mt-1 text-neutral-500 dark:text-neutral-400">
+          <p className="text-arrival page-intro-arrival mt-1 text-neutral-500 dark:text-neutral-400">
             {profile.role}
           </p>
 
@@ -55,7 +55,7 @@ export function ProfileCard() {
             <span className="relative">Work with me</span>
           </a>
 
-          <p className="mt-8 leading-relaxed text-neutral-700 dark:text-neutral-300">
+          <p className="text-arrival page-intro-arrival mt-8 leading-relaxed text-neutral-700 dark:text-neutral-300">
             {profile.summary}
           </p>
         </div>

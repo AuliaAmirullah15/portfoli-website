@@ -23,8 +23,8 @@ export default function DeliveryEngineeringPage() {
       <PageGrid className="pt-16">
         <header className={contentColumns}>
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">Interactive simulation</p>
-          <h1 className="mt-3 text-[clamp(34px,5vw,56px)] font-medium leading-tight tracking-[-0.035em]">Delivery engineering</h1>
-          <p className="mt-4 text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">Explore the partner services, order model, outbox, NATS accounts and streams, credential exchange, shop-local stores and return path. Select a failure to see how that part responds.</p>
+          <h1 className="text-arrival page-title-arrival mt-3 text-[clamp(34px,5vw,56px)] font-medium leading-tight tracking-[-0.035em]">Delivery engineering</h1>
+          <p className="text-arrival page-intro-arrival mt-4 text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">Explore the partner services, order model, outbox, NATS accounts and streams, credential exchange, shop-local stores and return path. Select a failure to see how that part responds.</p>
         </header>
       </PageGrid>
       <PageGrid className="mt-12">

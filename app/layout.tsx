@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, Geist_Mono } from "next/font/google";
 import { Footer } from "@/components/footer";
+import { ProjectPageTransition } from "@/components/project-page-transition";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import "./globals.css";
 
@@ -33,9 +34,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <div className="project-wipe page-load-wipe" aria-hidden="true" />
         <SmoothScroll />
-        {children}
-        <Footer />
+        <ProjectPageTransition>
+          {children}
+          <Footer />
+        </ProjectPageTransition>
       </body>
     </html>
   );

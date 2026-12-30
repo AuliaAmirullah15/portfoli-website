@@ -1,5 +1,7 @@
 "use client";
 
+import { Reveal } from "@/components/reveal";
+
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import profilePhoto from "@/assets/images/profile.jpeg";
@@ -181,12 +183,14 @@ export function AskSection() {
     <section aria-labelledby="ask-title" className="pb-24">
       <PageGrid>
         <div className={`${contentColumns} flex flex-col items-center gap-5`}>
-          <h2
-            id="ask-title"
-            className="text-balance text-center text-[clamp(28px,4vw,44px)] font-medium leading-[1.05] tracking-[-0.035em]"
-          >
-            I know you&apos;re busy, so just ask
-          </h2>
+          <Reveal animate>
+            <h2
+              id="ask-title"
+              className="text-balance text-center text-[clamp(28px,4vw,44px)] font-medium leading-[1.05] tracking-[-0.035em]"
+            >
+              I know you&apos;re busy, so just ask
+            </h2>
+          </Reveal>
 
           <div
             ref={windowRef}

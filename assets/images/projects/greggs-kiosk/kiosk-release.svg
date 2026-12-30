@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" fill="none">
+  <rect width="720" height="380" rx="28" fill="#F5F1E9"/>
+  <path d="M228 177h34m-11-11 11 11-11 11m207-11h34m-11-11 11 11-11 11" stroke="#928A7D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="35" y="76" width="180" height="228" rx="24" fill="#FFFDF8" stroke="#D9D1C5" stroke-width="3"/>
+  <rect x="74" y="107" width="120" height="83" rx="10" stroke="#D79526" stroke-width="5"/>
+  <path d="M61 203h147m-94-13v13m42-13v13" stroke="#D79526" stroke-width="5" stroke-linecap="round"/>
+  <text x="125" y="252" text-anchor="middle" fill="#292821" font-family="Arial,sans-serif" font-size="20" font-weight="700">Azure DevOps</text>
+  <rect x="275" y="76" width="170" height="228" rx="24" fill="#173C42"/>
+  <path d="M322 130h76v64h-76zM322 130l38-24 38 24m-38 0v24" stroke="#F4CB73" stroke-width="5" stroke-linejoin="round"/>
+  <text x="360" y="252" text-anchor="middle" fill="#FFFDF8" font-family="Arial,sans-serif" font-size="20" font-weight="700">Snap Store</text>
+  <rect x="505" y="76" width="180" height="228" rx="24" fill="#DCE9E5"/>
+  <rect x="531" y="103" width="116" height="81" rx="10" stroke="#285A50" stroke-width="5"/>
+  <path d="M518 198h142m-91-14v14m40-14v14" stroke="#285A50" stroke-width="5" stroke-linecap="round"/>
+  <text x="595" y="252" text-anchor="middle" fill="#285A50" font-family="Arial,sans-serif" font-size="20" font-weight="700">Ubuntu Core</text>
+</svg>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { contentColumns, PageGrid } from "@/components/page-grid";
+import { Reveal } from "@/components/reveal";
 import { ProjectCarousel } from "@/components/selected-work/project-carousel";
 import { ProjectList } from "@/components/selected-work/project-list";
 import {
@@ -21,12 +22,14 @@ export function SelectedWork() {
     >
       <PageGrid>
         <div className={`${contentColumns} flex items-center justify-between`}>
-          <h2
-            id="selected-work-title"
-            className="text-xl font-normal tracking-tight"
-          >
-            Selected Work
-          </h2>
+          <Reveal animate>
+            <h2
+              id="selected-work-title"
+              className="text-xl font-normal tracking-tight"
+            >
+              Selected Work
+            </h2>
+          </Reveal>
           <ViewToggle value={view} onChange={setView} />
         </div>
       </PageGrid>

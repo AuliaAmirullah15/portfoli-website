@@ -139,10 +139,10 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             <ProjectLink
               key={`${project.id}-link`}
               href={`/work/${project.id}`}
-              className="animate-fade-in col-span-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-foreground px-4 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-foreground hover:text-background motion-reduce:animate-none"
+              className="group animate-fade-in col-span-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-foreground px-4 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 motion-reduce:animate-none"
             >
               View case study
-              <ArrowRightIcon className="size-4" />
+              <ArrowRightIcon className="size-4 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
             </ProjectLink>
           )}
         </div>

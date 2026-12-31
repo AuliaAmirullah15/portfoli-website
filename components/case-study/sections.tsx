@@ -1,7 +1,11 @@
-import { ProjectLink } from "@/components/project-page-transition";
 import Link from "next/link";
 import Image from "next/image";
 import { Fragment, type ReactNode } from "react";
+import clickAndCollectLogo from "@/assets/images/logos/click-and-collect.svg";
+import deliverooLogo from "@/assets/images/logos/deliveroo.png";
+import justEatLogo from "@/assets/images/logos/just-eat.png";
+import uberEatsLogo from "@/assets/images/logos/uber-eats.png";
+import kitchenBoard from "@/assets/images/projects/kitchen-management-system.png";
 import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
 import { contentColumns, PageGrid, wideColumns } from "@/components/page-grid";
 import { HighlightText } from "@/components/case-study/highlight-text";
@@ -235,6 +239,67 @@ function KmsScreenComparison({ hero }: { hero: CaseStudy["hero"] }) {
   );
 }
 
+function KioskOrderChannel({ hero }: { hero: CaseStudy["hero"] }) {
+  const imageSizes = "(min-width: 1280px) 340px, (min-width: 1024px) 50vw, (min-width: 768px) 66vw, 100vw";
+  const channels = [
+    {
+      name: "POS till",
+      icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true"><rect x="4" y="3" width="16" height="10" rx="2" /><path d="M12 13v4M4 17h16l1 4H3z" /></svg>,
+    },
+    {
+      name: "Drive-through",
+      icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true"><path d="m5 11 2-5h10l2 5M4 11h16l1 2v5H3v-5zm3 7v2m10-2v2M7 14h1m8 0h1" /></svg>,
+    },
+    ...[
+      { name: "Click & Collect", logo: clickAndCollectLogo },
+      { name: "Uber Eats", logo: uberEatsLogo },
+      { name: "Just Eat", logo: justEatLogo },
+      { name: "Deliveroo", logo: deliverooLogo },
+    ].map(({ name, logo }) => ({
+      name,
+      icon: <Image src={logo} alt="" width={22} height={22} className="size-[22px] object-contain" />,
+    })),
+  ];
+
+  return (
+    <figure className="grid items-center gap-5 rounded-2xl bg-neutral-50 p-4 dark:bg-neutral-900 sm:p-6 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.15fr)]">
+      <div className="min-w-0">
+        <Image
+          src={hero.image}
+          alt={hero.alt}
+          placeholder="blur"
+          sizes={imageSizes}
+          className="mx-auto aspect-[4/3] max-h-64 w-full rounded-lg object-contain"
+        />
+        <p className="mt-3 text-sm font-semibold text-foreground">Kiosk, the new ordering channel</p>
+        <p className={`mt-1 text-sm ${muted}`}>Customers order and pay at the touchscreen.</p>
+        <div className="mt-4 border-t border-neutral-200 pt-3 dark:border-neutral-700">
+          <p className="text-xs font-semibold text-foreground">Other channels brought into KMS</p>
+          <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-2">
+            {channels.map(({ name, icon }) => (
+              <li key={name} className="flex min-w-0 items-center gap-1.5 text-xs leading-tight text-neutral-700 dark:text-neutral-300">
+                <span className="grid size-7 shrink-0 place-items-center rounded-md border border-neutral-200 bg-white text-neutral-800 dark:border-neutral-600">{icon}</span>
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <ArrowRightIcon className="mx-auto rotate-90 text-neutral-500 dark:text-neutral-400 xl:rotate-0" />
+      <div className="min-w-0">
+        <Image
+          src={kitchenBoard}
+          alt="KMS kitchen board with orders from shop and delivery channels"
+          placeholder="blur"
+          sizes={imageSizes}
+          className="aspect-video w-full rounded-lg bg-black object-contain"
+        />
+        <figcaption className="mt-3 text-sm font-semibold text-foreground">All orders on one screen (KMS)</figcaption>
+      </div>
+    </figure>
+  );
+}
+
 export function Overview({ study }: { study: CaseStudy }) {
   const cards = study.overview.cards ?? (study.slug === "greggs-kiosk" ? kioskOverviewCards : overviewCards);
   return (
@@ -254,6 +319,7 @@ export function Overview({ study }: { study: CaseStudy }) {
             <Fragment key={paragraph}>
               <p><HighlightText kiosk={study.slug === "greggs-kiosk"} text={paragraph} /></p>
               {index === 0 && study.slug === "kitchen-management-system" && <KmsScreenComparison hero={study.hero} />}
+              {index === 0 && study.slug === "greggs-kiosk" && <KioskOrderChannel hero={study.hero} />}
             </Fragment>
           ))}
         </Reveal>
@@ -341,16 +407,7 @@ export function Solution({ study }: { study: CaseStudy }) {
             <a href="https://www.greggs.co.uk/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium transition-colors hover:border-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground dark:border-neutral-700">
               Visit the live Greggs website <ArrowUpRightIcon />
             </a>
-          ) : study.slug === "greggs-kiosk" ? (
-            <ProjectLink href="/work/kitchen-management-system" className="group flex flex-col rounded-2xl border border-neutral-200 bg-neutral-50 p-5 transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
-              <div>
-                <p className={label}>What came next</p>
-                <h4 className="mt-2 text-lg font-semibold tracking-tight">The Kitchen Management System</h4>
-                <p className={`mt-2 max-w-2xl text-sm leading-relaxed ${muted}`}>The later KMS work replaced the five-second poll with WebSocket updates and extended order messaging across Azure and the shop edge.</p>
-              </div>
-              <span className="mt-4 inline-flex shrink-0 items-center gap-2 text-sm font-semibold sm:mt-0">View KMS case study <ArrowRightIcon className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" /></span>
-            </ProjectLink>
-          ) : (
+          ) : study.slug === "kitchen-management-system" && (
           <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
             <p className={`mb-4 text-sm ${muted}`}>I’ve made two simulations to show these flows in more detail.</p>
             <div className="grid gap-4 sm:grid-cols-2">

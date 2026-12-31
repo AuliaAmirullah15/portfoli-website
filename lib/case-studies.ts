@@ -275,7 +275,7 @@ export const caseStudies: CaseStudy[] = [
         {
           system: "Authenticated order messaging with NATS",
           title: "Make KMS the shop order hub",
-          detail: "I worked with the platform team to reverse the connection: each kiosk connected to one KMS over the wired shop network. The Kiosk UI submitted through POS Trading, and the order travelled through Kiosk NATS and KMS NATS to KMS Trading. At the time, the KMS UI polled KMS Trading every five seconds for updates.",
+          detail: "I worked with the platform team to reverse the connection so each kiosk connected to one KMS over the wired shop network. The Kiosk UI submitted through POS Trading, and the order travelled through Kiosk NATS and KMS NATS to KMS Trading. The kitchen screen originally polled every five seconds. Later, KMS switched to live updates over WebSocket.",
           rationale: "Each kiosk checked NATS before checkout. Writes used request/reply so an unreachable connection or a missing reply could surface as a failure. Local order history helped investigate cases where payment went through but the kitchen did not see the order.",
         },
         {

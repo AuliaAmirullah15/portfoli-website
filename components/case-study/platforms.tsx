@@ -1,14 +1,18 @@
 import Image from "next/image";
 import azure from "@/assets/images/logos/platforms/azure.svg";
 import azureDevOps from "@/assets/images/logos/platforms/azuredevops.svg";
+import cypress from "@/assets/images/logos/platforms/cypressio.svg";
 import dotnet from "@/assets/images/logos/platforms/dotnetcore.svg";
 import flutter from "@/assets/images/logos/platforms/flutter.svg";
 import kubernetes from "@/assets/images/logos/platforms/kubernetes.svg";
 import linux from "@/assets/images/logos/platforms/linux.svg";
 import mongo from "@/assets/images/logos/platforms/mongodb.svg";
 import nats from "@/assets/images/logos/platforms/nats.svg";
+import nuxt from "@/assets/images/logos/platforms/nuxtjs.svg";
+import storyblok from "@/assets/images/logos/platforms/storyblok.svg";
 import terraform from "@/assets/images/logos/platforms/terraform.svg";
 import ubuntu from "@/assets/images/logos/platforms/ubuntu.svg";
+import vue from "@/assets/images/logos/platforms/vuejs.svg";
 
 const platforms = {
   flutter: { name: "Flutter and Dart", role: "Power the app screens", icon: flutter },
@@ -21,6 +25,10 @@ const platforms = {
   cosmos: { name: "Azure Cosmos DB for MongoDB", role: "Stores orders and updates awaiting delivery", icon: mongo },
   azureDevOps: { name: "Azure DevOps", role: "Builds and publishes kiosk updates", icon: azureDevOps },
   terraform: { name: "Terraform", role: "Sets up and updates infrastructure", icon: terraform },
+  vue: { name: "Vue and TypeScript", role: "Power the website’s interactive screens", icon: vue },
+  nuxt: { name: "Nuxt", role: "Renders pages for the web", icon: nuxt },
+  storyblok: { name: "Storyblok", role: "Lets editors publish content", icon: storyblok },
+  cypress: { name: "Cypress", role: "Tests customer journeys in a browser", icon: cypress },
 };
 
 export type PlatformId = keyof typeof platforms;
@@ -35,7 +43,7 @@ export function CaseStudyPlatforms({ ids }: { ids: PlatformId[] }) {
         {ids.map((id) => {
           const { name, role, icon } = platforms[id];
           return (
-            <li key={id} className="flex min-w-0 items-center gap-3">
+            <li key={id} className="flex min-w-0 items-start gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-100">
                 <Image src={icon} alt="" width={23} height={23} className="size-[23px] object-contain" />
               </span>

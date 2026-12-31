@@ -58,6 +58,7 @@ export const projects: Project[] = [
     kind: "Web",
     status: "Live",
     url: "https://www.greggs.co.uk/",
+    caseStudy: true,
   },
   {
     id: "activate-erp",

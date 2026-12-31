@@ -3,7 +3,7 @@
 import { Reveal } from "@/components/reveal";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import profilePhoto from "@/assets/images/profile.jpeg";
 import { GmtClock } from "@/components/gmt-clock";
 import { contentColumns, PageGrid } from "@/components/page-grid";
@@ -11,13 +11,25 @@ import { faqs, type ChatAction, type Faq } from "@/lib/chat";
 import { profile } from "@/lib/profile";
 
 type Message = {
-  id: number;
+  id: string;
   from: "me" | "you";
   text: string;
   actions?: readonly ChatAction[];
 };
 
 const line = "border-neutral-200 dark:border-neutral-800";
+const greeting: Message[] = [
+  { id: "hello", from: "me", text: `Hey, I'm ${profile.name.split(" ")[0]}.` },
+  { id: "prompt", from: "me", text: "Ask me anything below." },
+];
+const farewell: Message = { id: "farewell", from: "me", text: "That's everything. Talk soon." };
+type ReplyStage = "idle" | "waiting" | "typing" | "closing" | "farewell" | "done";
+
+function scheduleChatStep(step: () => void, delay: number) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const timer = window.setTimeout(step, reduced ? 0 : delay);
+  return () => window.clearTimeout(timer);
+}
 
 function Avatar({ size }: { size: number }) {
   return (
@@ -103,81 +115,60 @@ function TypingBubble() {
 }
 
 export function AskSection() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [typing, setTyping] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [used, setUsed] = useState<string[]>([]);
+  const [started, setStarted] = useState(false);
+  const [greetingCount, setGreetingCount] = useState(0);
+  const [asked, setAsked] = useState<Faq[]>([]);
+  const [replyStage, setReplyStage] = useState<ReplyStage>("idle");
   const windowRef = useRef<HTMLDivElement>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const nextId = useRef(0);
 
-  const later = useCallback((fn: () => void, ms: number) => {
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    timers.current.push(setTimeout(fn, reduced ? 0 : ms));
-  }, []);
-
-  const say = useCallback(
-    (from: Message["from"], text: string, actions?: readonly ChatAction[]) => {
-      const id = nextId.current++;
-      setMessages((m) => [...m, { id, from, text, actions }]);
-    },
-    [],
-  );
-
-  // The greeting plays once, when the chat window scrolls into view.
   useEffect(() => {
     const el = windowRef.current;
-    if (!el) return;
-    const pending = timers.current;
+    if (!el || started) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry?.isIntersecting) return;
         observer.disconnect();
-        setTyping(true);
-        later(() => {
-          say("me", `Hey, I'm ${profile.name.split(" ")[0]}.`);
-          later(() => {
-            say("me", "Ask me anything below.");
-            setTyping(false);
-            setReady(true);
-          }, 900);
-        }, 800);
+        setStarted(true);
       },
       { rootMargin: "0px 0px -22% 0px" },
     );
     observer.observe(el);
-    return () => {
-      observer.disconnect();
-      pending.forEach(clearTimeout);
-    };
-  }, [later, say]);
+    return () => observer.disconnect();
+  }, [started]);
+
+  useEffect(() => {
+    if (!started || greetingCount === greeting.length) return;
+    return scheduleChatStep(() => setGreetingCount(greetingCount + 1), greetingCount === 0 ? 800 : 900);
+  }, [started, greetingCount]);
+
+  useEffect(() => {
+    // A return to the homepage resumes the current step from its preserved state.
+    if (replyStage === "waiting") return scheduleChatStep(() => setReplyStage("typing"), 350);
+    if (replyStage === "typing") {
+      return scheduleChatStep(() => setReplyStage(asked.length === faqs.length ? "closing" : "idle"), 950);
+    }
+    if (replyStage === "closing") return scheduleChatStep(() => setReplyStage("farewell"), 400);
+    if (replyStage === "farewell") return scheduleChatStep(() => setReplyStage("done"), 900);
+  }, [asked.length, replyStage]);
+
+  const ready = greetingCount === greeting.length;
+  const awaitingReply = replyStage === "waiting" || replyStage === "typing";
+  const typing = (started && !ready) || replyStage === "typing" || replyStage === "farewell";
+  const remaining = faqs.filter((faq) => !asked.some((entry) => entry.id === faq.id));
+  const messages: Message[] = greeting.slice(0, greetingCount);
+  asked.forEach((faq, index) => {
+    messages.push({ id: `question-${faq.id}`, from: "you", text: faq.question });
+    if (!awaitingReply || index < asked.length - 1) {
+      messages.push({ id: `answer-${faq.id}`, from: "me", text: faq.answer, actions: faq.actions });
+    }
+  });
+  if (replyStage === "done") messages.push(farewell);
 
   const ask = (faq: Faq) => {
-    if (busy) return;
-    const isLast = used.length + 1 === faqs.length;
-    setBusy(true);
-    setUsed((u) => [...u, faq.id]);
-    say("you", faq.question);
-    later(() => setTyping(true), 350);
-    later(() => {
-      setTyping(false);
-      say("me", faq.answer, faq.actions);
-      setBusy(false);
-      if (!isLast) return;
-      later(() => {
-        setTyping(true);
-        later(() => {
-          setTyping(false);
-          say("me", "That's everything. Talk soon.");
-        }, 900);
-      }, 400);
-    }, 1300);
+    if (!ready || replyStage !== "idle" || asked.some((entry) => entry.id === faq.id)) return;
+    setAsked([...asked, faq]);
+    setReplyStage("waiting");
   };
-
-  const remaining = faqs.filter((faq) => !used.includes(faq.id));
 
   return (
     <section aria-labelledby="ask-title" className="pb-24">
@@ -220,7 +211,7 @@ export function AskSection() {
               {typing && <TypingBubble />}
             </div>
 
-            {ready && !busy && remaining.length > 0 && (
+            {ready && replyStage === "idle" && remaining.length > 0 && (
               <div
                 role="group"
                 aria-label={`Ask ${profile.name.split(" ")[0]}`}
@@ -231,7 +222,7 @@ export function AskSection() {
                     key={faq.id}
                     type="button"
                     onClick={() => ask(faq)}
-                    className="cursor-pointer rounded-full border border-foreground px-[13px] py-2 text-sm font-medium transition-colors duration-200 hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                    className="cursor-pointer rounded-full border border-foreground px-[13px] py-2 text-sm font-medium transition-colors duration-200 hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                   >
                     {faq.question}
                   </button>

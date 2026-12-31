@@ -3,7 +3,7 @@
 import { ProjectLink } from "@/components/project-page-transition";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRightIcon } from "@/components/icons";
+import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
 import { contentColumns, PageGrid } from "@/components/page-grid";
 import { ProjectLogo } from "@/components/selected-work/project-logo";
 import type { Project } from "@/lib/projects";
@@ -16,6 +16,7 @@ const smooth =
   "duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 
 function ProjectRow({ project }: { project: Project }) {
+  const LinkArrow = project.caseStudy ? ArrowRightIcon : ArrowUpRightIcon;
   const content = (
     <>
       <div className="min-w-0">
@@ -34,8 +35,8 @@ function ProjectRow({ project }: { project: Project }) {
           {project.kind} &bull; {project.status}
         </span>
         {(project.url || project.caseStudy) && (
-          <ArrowRightIcon
-            className={`size-5 text-black transition-transform group-hover:translate-x-2 dark:text-white ${smooth}`}
+          <LinkArrow
+            className={`text-black transition-transform group-hover:translate-x-2 dark:text-white ${smooth}`}
           />
         )}
       </div>

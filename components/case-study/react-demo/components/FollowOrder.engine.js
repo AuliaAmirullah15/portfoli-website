@@ -156,7 +156,7 @@ const PATHS = {
 };
 ROWS.forEach((y, i) => { wire(PATHS.in(i), BLUE); wire(PATHS.publish(i), BLUE); wire(PATHS.home(i), AMBER); });
 const leafLink = wire(PATHS.leaf(), BLUE, false, 'TLS leaf link', 1022, 327);
-const backLink = wire(PATHS.forward(), AMBER, false, 'shop buffer → cloud · TLS', 1015, 512);
+const backLink = wire(PATHS.forward(), AMBER, false, 'shop buffer → cloud over TLS', 1015, 512);
 wire(PATHS.toKms(), BLUE); wire(PATHS.toKv(), BLUE); wire(PATHS.toUi(), BLUE, false, 'one WebSocket', 1628, 245);
 wire(PATHS.buffer(), AMBER); wire(PATHS.toBus(), AMBER); wire(PATHS.toReports(), AMBER);
 DEVICES.forEach((x, i) => wire(PATHS.order(i), GREEN));
@@ -554,7 +554,7 @@ const STEPS = [
   { say: 'The shop pulls its own orders over a TLS leaf link.', lit: ['c2s', 'copy'], words: ['TLS leaf link'], paths: [PATHS.leaf()] },
   { say: 'KMS Trading saves it to the delivery orders bucket.', lit: ['copy', 'delivery', 'kv'], paths: [PATHS.toKms(), PATHS.toKv()] },
   { say: 'Then the kitchen screen gets it over the WebSocket.', lit: ['delivery', 'ui'], words: ['one WebSocket'], paths: [PATHS.toUi()], ticket: true },
-  { say: 'Ready and complete updates enter the shop buffer, then pass over TLS to cloud NATS.', lit: ['ui', 'delivery', 'local', 's2c'], words: ['shop buffer → cloud · TLS'], paths: [PATHS.cooked(), PATHS.buffer(), PATHS.forward()], colour: AMBER, ticket: true },
+  { say: 'Ready and complete updates enter the shop buffer, then pass over TLS to cloud NATS.', lit: ['ui', 'delivery', 'local', 's2c'], words: ['shop buffer → cloud over TLS'], paths: [PATHS.cooked(), PATHS.buffer(), PATHS.forward()], colour: AMBER, ticket: true },
   { say: 'The cloud partner service pulls the update and tells the partner.', lit: ['s2c', 'service0', 'partner0'], paths: [PATHS.home(0), PATHS.told(0)], colour: AMBER },
   { say: 'Reporting and tracking hear about it through Service Bus.', lit: ['service3', 'bus', 'reports'], paths: [PATHS.toBus(), PATHS.toReports()], colour: AMBER },
   { say: 'In-store orders never leave the shop: a number, the in-store bucket, then the screen.', lit: ['device0', 'instore', 'handling', 'kvStore', 'ui'], words: ['one WebSocket'], paths: [PATHS.order(0), PATHS.ask(), PATHS.save(), PATHS.shopScreen()], colour: GREEN, id: 'S1' }
@@ -577,7 +577,7 @@ const FAILURES = {
     { say: 'NATS is back: the outbox publishes and the shop buffer forwards.', lit: ['service0', 'db0', 'c2s', 'local', 's2c'], words: ['when online'], paths: [PATHS.publish(0), PATHS.forward()] }
   ],
   partner: [
-    { say: 'Ready and complete updates pass from the shop buffer over TLS to cloud NATS.', lit: ['local', 's2c'], words: ['shop buffer → cloud · TLS'], paths: [PATHS.buffer(), PATHS.forward()], colour: AMBER },
+    { say: 'Ready and complete updates pass from the shop buffer over TLS to cloud NATS.', lit: ['local', 's2c'], words: ['shop buffer → cloud over TLS'], paths: [PATHS.buffer(), PATHS.forward()], colour: AMBER },
     { say: 'The cloud partner service pulls the update and contacts Uber Eats.', lit: ['c2s', 'service0', 'partner0'], paths: [PATHS.home(0), PATHS.told(0)], colour: AMBER },
     { say: 'Uber Eats is unavailable. Its cloud service NAKs the event; JetStream keeps it pending.', lit: ['service0', 'c2s'], paths: [PATHS.home(0)], colour: AMBER },
     { say: 'JetStream redelivers the update to the cloud service until the partner responds.', lit: ['c2s', 'service0', 'partner0'], paths: [PATHS.home(0), PATHS.told(0)], colour: AMBER }

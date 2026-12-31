@@ -54,7 +54,7 @@ export default function FollowOrder() {
       <rect x="25" y="55" width="960" height="850" rx="18" fill="#f2f6fa" />
       <text x="50" y="95" style={{ fontSize: "26px", fontWeight: 700 }}>Azure cloud</text>
       <rect x="1020" y="55" width="670" height="850" rx="18" fill="#eef4e8" />
-      <text x="1045" y="95" style={{ fontSize: "26px", fontWeight: 700 }}>Greggs shop · edge</text>
+      <text x="1045" y="95" style={{ fontSize: "26px", fontWeight: 700 }}>Greggs shop (edge)</text>
       <g fill="none" stroke="#00558f" strokeWidth="5" opacity=".65">
         <path d="M255 235 H350 M540 235 H690 M860 350 H1070 M1250 350 H1395 M1500 415 V540" />
       </g>
@@ -62,13 +62,13 @@ export default function FollowOrder() {
         <path d="M1395 585 H1250 M1070 585 H860 M690 585 H540" />
       </g>
       {[
-        [160, 235, 190, "Delivery partners", "Uber Eats · Just Eat · Deliveroo"],
-        [445, 235, 190, "Partner services", "Orders · menus · availability"],
-        [775, 350, 190, "Cloud NATS", "JetStream · durable subjects"],
-        [1160, 350, 180, "Shop NATS", "One TLS link · pull consumers"],
-        [1490, 350, 180, "KMS Trading", "Order state · WebSocket"],
+        [160, 235, 190, "Delivery partners", "Uber Eats, Just Eat, Deliveroo"],
+        [445, 235, 190, "Partner services", "Orders, menus, availability"],
+        [775, 350, 190, "Cloud NATS", "Durable JetStream subjects"],
+        [1160, 350, 180, "Shop NATS", "Pull consumers over TLS"],
+        [1490, 350, 180, "KMS Trading", "Order state over WebSocket"],
         [1490, 585, 180, "KMS UI", "Kitchen order workflow"],
-        [1160, 760, 250, "In-store channels", "Kiosk · Drive Thru · POS till"],
+        [1160, 760, 250, "In-store channels", "Kiosk, Drive Thru, POS till"],
         [445, 585, 190, "Outbox + Service Bus", "Retry and recover failures"],
       ].map(([x, y, width, title, detail]) => (
         <g key={title}>

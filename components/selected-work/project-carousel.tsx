@@ -3,12 +3,13 @@
 import { ProjectLink } from "@/components/project-page-transition";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
 import { contentColumns, PageGrid } from "@/components/page-grid";
 import { ProjectLogo } from "@/components/selected-work/project-logo";
 import type { Project } from "@/lib/projects";
 
 const SWIPE_THRESHOLD_PX = 50;
+const DRAG_START_PX = 8;
 const END_RESISTANCE = 0.3;
 
 // Active slide matches the content columns in page-grid.tsx (6 of 12 on lg, 8 of 12 on md, 12 on phones).
@@ -20,6 +21,8 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const startX = useRef(0);
+  const pointerId = useRef<number | null>(null);
+  const didDrag = useRef(false);
 
   const lastIndex = projects.length - 1;
   const project = projects[index];
@@ -28,21 +31,33 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
     setIndex(Math.min(Math.max(next, 0), lastIndex));
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    pointerId.current = e.pointerId;
     startX.current = e.clientX;
-    setIsDragging(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
+    didDrag.current = false;
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
+    if (pointerId.current !== e.pointerId) return;
     const dx = e.clientX - startX.current;
+    if (!didDrag.current) {
+      if (Math.abs(dx) < DRAG_START_PX) return;
+      didDrag.current = true;
+      setIsDragging(true);
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     const pastEnd = (index === 0 && dx > 0) || (index === lastIndex && dx < 0);
     setDragX(pastEnd ? dx * END_RESISTANCE : dx);
   };
 
-  const endDrag = () => {
-    if (dragX <= -SWIPE_THRESHOLD_PX) goTo(index + 1);
-    else if (dragX >= SWIPE_THRESHOLD_PX) goTo(index - 1);
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerId.current !== e.pointerId) return;
+    if (e.type === "pointerup" && didDrag.current) {
+      const dx = e.clientX - startX.current;
+      if (dx <= -SWIPE_THRESHOLD_PX) goTo(index + 1);
+      else if (dx >= SWIPE_THRESHOLD_PX) goTo(index - 1);
+    }
+    pointerId.current = null;
     setIsDragging(false);
     setDragX(0);
   };
@@ -64,7 +79,15 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className={`w-full cursor-grab touch-pan-y select-none overflow-hidden outline-offset-4 active:cursor-grabbing ${slideWidth}`}
+        onPointerLeave={(e) => { if (!didDrag.current) endDrag(e); }}
+        onDragStart={(e) => e.preventDefault()}
+        onClickCapture={(e) => {
+          if (e.detail > 0 && didDrag.current) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+        className={`w-full cursor-grab touch-pan-y select-none overflow-hidden outline-offset-4 active:cursor-grabbing motion-safe:animate-fade-in ${slideWidth}`}
       >
         <div
           className={`flex gap-[var(--gap)] pl-[calc(50%-var(--slide-w)/2)] ${
@@ -93,6 +116,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
                 draggable={false}
                 className="object-cover"
               />
+              {i === index && <SlideLink project={p} />}
             </div>
           ))}
         </div>
@@ -117,7 +141,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
               onClick={() => goTo(index - 1)}
               className="flex size-8 items-center justify-center rounded-full text-black transition-colors hover:bg-white disabled:opacity-30 disabled:hover:bg-transparent"
             >
-              <ArrowLeftIcon className="size-4" />
+              <ArrowLeftIcon />
             </button>
             <button
               type="button"
@@ -126,7 +150,7 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
               onClick={() => goTo(index + 1)}
               className="flex size-8 items-center justify-center rounded-full text-black transition-colors hover:bg-white disabled:opacity-30 disabled:hover:bg-transparent"
             >
-              <ArrowRightIcon className="size-4" />
+              <ArrowRightIcon />
             </button>
           </div>
           <p
@@ -140,14 +164,40 @@ export function ProjectCarousel({ projects }: { projects: Project[] }) {
             <ProjectLink
               key={`${project.id}-link`}
               href={`/work/${project.id}`}
-              className="group animate-fade-in col-span-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-foreground px-4 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 motion-reduce:animate-none"
+              className="group animate-fade-in col-span-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-foreground px-4 py-1.5 text-sm font-medium transition-colors duration-200 hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground motion-reduce:animate-none"
             >
               View case study
-              <ArrowRightIcon className="size-4 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
+              <ArrowRightIcon className="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
             </ProjectLink>
           )}
         </div>
       </PageGrid>
     </div>
+  );
+}
+
+function SlideLink({ project }: { project: Project }) {
+  const className = "group absolute inset-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground active:cursor-grabbing";
+  const cue = (
+    <span aria-hidden="true" className="pointer-events-none absolute right-4 top-4 grid size-10 place-items-center rounded-full border border-white/90 bg-white/95 text-neutral-900 shadow-sm motion-safe:transition-[opacity,translate] motion-safe:duration-300 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:group-hover:-translate-y-0.5">
+      {project.caseStudy ? <ArrowRightIcon /> : <ArrowUpRightIcon />}
+    </span>
+  );
+
+  if (project.caseStudy) {
+    return (
+      <ProjectLink href={`/work/${project.id}`} className={className}>
+        <span className="sr-only">Read the {project.title} case study</span>
+        {cue}
+      </ProjectLink>
+    );
+  }
+
+  if (!project.url) return null;
+  return (
+    <a href={project.url} target="_blank" rel="noreferrer" className={className}>
+      <span className="sr-only">Open {project.title} in a new tab</span>
+      {cue}
+    </a>
   );
 }

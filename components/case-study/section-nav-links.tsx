@@ -2,14 +2,20 @@
 
 import { useEffect, useState } from "react";
 
-const sections = [
+const standardSections = [
   ["Overview", "case-section-01"],
   ["Problems", "case-section-02"],
   ["Solution", "case-section-03"],
   ["Outcomes", "case-section-04"],
 ] as const;
+const kmsSections = [
+  ...standardSections.slice(0, -1),
+  ["Migration", "case-section-migration"],
+  standardSections[3],
+] as const;
 
-export function SectionNavLinks() {
+export function SectionNavLinks({ showMigration }: { showMigration: boolean }) {
+  const sections = showMigration ? kmsSections : standardSections;
   const [activeId, setActiveId] = useState<string>(sections[0][1]);
 
   useEffect(() => {
@@ -29,7 +35,7 @@ export function SectionNavLinks() {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [sections]);
 
   const activeIndex = sections.findIndex(([, id]) => id === activeId);
 
@@ -42,7 +48,7 @@ export function SectionNavLinks() {
             <a
               href={`#${id}`}
               aria-current={isActive ? "location" : undefined}
-              className={`flex h-7 items-center rounded-sm text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+              className={`flex h-7 items-center rounded-sm text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
                 isActive
                   ? "font-semibold text-foreground"
                   : "text-neutral-500 dark:text-neutral-400"
@@ -51,7 +57,7 @@ export function SectionNavLinks() {
               {id === sections[0][1] && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -left-px top-0 h-7 w-0.5 rounded-full bg-amber-600 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:bg-amber-400"
+                  className="pointer-events-none absolute -left-px top-0 h-7 w-0.5 rounded-full bg-neutral-700 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:bg-neutral-300"
                   style={{ transform: `translateY(${activeIndex * 2.25}rem)` }}
                 />
               )}

@@ -1,27 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { createContext, Suspense, useCallback, useContext, useEffect, useRef, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { createContext, useContext, useRef, type ReactNode } from "react";
 
 type Direction = "open" | "return";
 type StartWipe = (href: string, direction: Direction) => boolean;
 const WipeContext = createContext<StartWipe | null>(null);
-
-function WipeArrival({ reveal }: { reveal: () => void }) {
-  const pathname = usePathname();
-  useEffect(() => {
-    reveal();
-  }, [pathname, reveal]);
-  return null;
-}
+const WIPE_DURATION = 410;
 
 export function ProjectPageTransition({ children }: { children: ReactNode }) {
   const router = useRouter();
   const panel = useRef<HTMLDivElement>(null);
   const running = useRef(false);
-  const onArrival = useRef<(() => void) | null>(null);
-  const reveal = useCallback(() => onArrival.current?.(), []);
 
   const startWipe: StartWipe = (href, direction) => {
     const element = panel.current;
@@ -31,34 +22,29 @@ export function ProjectPageTransition({ children }: { children: ReactNode }) {
 
     running.current = true;
     element.hidden = false;
-    const start = direction === "open" ? "102%" : "-102%";
-    const end = direction === "open" ? "-102%" : "102%";
-    const cover = element.animate(
-      [{ transform: `translateX(${start})` }, { transform: "translateX(0)" }],
-      { duration: 230, easing: "cubic-bezier(0.55, 0, 0.3, 1)", fill: "forwards" },
+    const start = direction === "open" ? "88%" : "-88%";
+    const end = direction === "open" ? "-88%" : "88%";
+    const wipe = element.animate(
+      [{ transform: `translateX(${start})` }, { transform: `translateX(${end})` }],
+      { duration: WIPE_DURATION, easing: "cubic-bezier(0.35, 0.12, 0.65, 0.88)", fill: "both" },
     );
 
-    void cover.finished.then(() => {
-      const uncover = () => {
-        onArrival.current = null;
-        window.clearTimeout(timeout);
-        const exit = element.animate(
-          [{ transform: "translateX(0)" }, { transform: `translateX(${end})` }],
-          { duration: 280, easing: "cubic-bezier(0.65, 0, 0.3, 1)", fill: "forwards" },
-        );
-        cover.cancel();
-        void exit.finished.finally(() => {
-          element.hidden = true;
-          running.current = false;
-          exit.cancel();
-        });
-      };
-
-      // Release the overlay even if navigation is delayed or interrupted.
-      const timeout = window.setTimeout(uncover, 1200);
-      onArrival.current = uncover;
+    let navigated = false;
+    const navigate = () => {
+      if (navigated) return;
+      navigated = true;
       router.push(href);
-    });
+    };
+    // The panel covers the viewport at the midpoint. Route loading can continue as it exits.
+    const midpoint = window.setTimeout(navigate, WIPE_DURATION / 2);
+    const finish = () => {
+      window.clearTimeout(midpoint);
+      navigate();
+      element.hidden = true;
+      running.current = false;
+      wipe.cancel();
+    };
+    void wipe.finished.then(finish, finish);
     return true;
   };
 
@@ -66,9 +52,6 @@ export function ProjectPageTransition({ children }: { children: ReactNode }) {
     <WipeContext.Provider value={startWipe}>
       {children}
       <div ref={panel} className="project-wipe" aria-hidden="true" hidden />
-      <Suspense fallback={null}>
-        <WipeArrival reveal={reveal} />
-      </Suspense>
     </WipeContext.Provider>
   );
 }

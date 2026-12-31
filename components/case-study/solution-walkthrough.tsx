@@ -1,9 +1,10 @@
 "use client";
 
 import { HighlightText } from "@/components/case-study/highlight-text";
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon } from "@/components/icons";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import type { CaseStudy } from "@/lib/case-studies";
 import deliverooLogo from "@/assets/images/logos/deliveroo.png";
 import justEatLogo from "@/assets/images/logos/just-eat.png";
@@ -13,9 +14,9 @@ const kmsStageLabels = [
   "Partner services",
   "Greggs order model",
   "Outbox + Service Bus",
-  "NATS JetStream",
-  "Kubernetes edge",
-  "Order state + prep",
+  "Publish to cloud JetStream",
+  "Pull the shop’s orders",
+  "Save to KV and update the screen",
   "Status back to cloud",
 ];
 const kioskStageLabels = [
@@ -29,6 +30,7 @@ const kioskStageLabels = [
 ];
 const kioskOrderFlow = 3;
 const kioskTopics = [kioskOrderFlow, 0, 1, 2, 4, 5, 6];
+const websiteStageLabels = ["Publishing", "Account security", "Ordering and gifting", "Forms and support", "Accessibility and testing"];
 
 const failureModes = [
   { id: "offline", label: "Shop offline", step: 4, detail: "Cloud-to-shop messages stay durable while the shop is offline. The leaf resumes its subject pull when TLS returns, and buffered shop updates then flow to cloud NATS." },
@@ -43,30 +45,42 @@ function FlowNode({
   select,
   labels,
   showNumber = true,
+  preview,
 }: {
   index: number;
   activeIndex: number;
   select: (index: number) => void;
   labels: string[];
   showNumber?: boolean;
+  preview?: { detail: string; href: string; ref: Ref<HTMLDivElement> };
 }) {
   const active = activeIndex === index;
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={() => select(index)}
-      className={`w-full rounded-lg border px-3 py-2.5 text-left transition-colors ${
-        active
-          ? "border-neutral-500 bg-neutral-100 text-neutral-900 dark:border-neutral-500 dark:bg-neutral-800 dark:text-neutral-100"
-          : "border-neutral-200 bg-background hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500"
-      }`}
-    >
-      {showNumber && <span className="mr-2 font-mono text-[10px] text-neutral-500">
-        {String(index + 1).padStart(2, "0")}
-      </span>}
-      <span className="text-sm font-semibold">{labels[index]}</span>
-    </button>
+    <div>
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={() => select(index)}
+        className={`w-full rounded-lg border px-3 py-2.5 text-left transition-colors ${
+          active
+            ? "border-neutral-500 bg-neutral-100 text-neutral-900 dark:border-neutral-500 dark:bg-neutral-800 dark:text-neutral-100"
+            : "border-neutral-200 bg-background hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500"
+        }`}
+      >
+        {showNumber && <span className="mr-2 font-mono text-[10px] text-neutral-500">
+          {String(index + 1).padStart(2, "0")}
+        </span>}
+        <span className="text-sm font-semibold">{labels[index]}</span>
+      </button>
+      {active && preview && (
+        <div ref={preview.ref} className="mb-2 mt-2 rounded-lg border-l-2 border-neutral-400 bg-background px-3 py-3 motion-safe:animate-fade-in dark:border-neutral-600 lg:hidden">
+          <p role="status" className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{preview.detail}</p>
+          <a href={preview.href} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">
+            See diagram and details <ArrowDownIcon />
+          </a>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -128,7 +142,9 @@ function MiniFlow({ nodes, vertical = false }: { nodes: MiniNodeData[]; vertical
         <div key={`${node.title}-${index}`} className="contents">
           <MiniNode node={node} />
           {index < nodes.length - 1 && (
-            <span aria-hidden="true" className={`self-center text-xs text-neutral-400 ${vertical ? "" : "rotate-90 sm:rotate-0"}`}>{vertical ? "↓" : "→"}</span>
+            vertical
+              ? <ArrowDownIcon className="self-center text-neutral-400" />
+              : <ArrowRightIcon className="self-center rotate-90 text-neutral-400 sm:rotate-0" />
           )}
         </div>
       ))}
@@ -136,7 +152,7 @@ function MiniFlow({ nodes, vertical = false }: { nodes: MiniNodeData[]; vertical
   );
 }
 
-function MiniArchitecture({ index, kiosk }: { index: number; kiosk: boolean }) {
+function MiniArchitecture({ index, kiosk, website }: { index: number; kiosk: boolean; website: boolean }) {
   const kmsDiagrams: MiniNodeData[][] = [
     [
       { title: "Order channels", detail: "Click + Collect and delivery partners", icon: "partner", logos: true },
@@ -156,17 +172,17 @@ function MiniArchitecture({ index, kiosk }: { index: number; kiosk: boolean }) {
     [
       { title: "Orders account", detail: "Delivery order subjects", icon: "key" },
       { title: "Cloud NATS", detail: "JetStream durable streams", icon: "stream" },
-      { title: "Shop subject", detail: "One pull flow per shop", icon: "shop" },
+      { title: "Shop subject", detail: "Routes the order to its destination", icon: "shop" },
     ],
     [
-      { title: "Cloud NATS", detail: "TLS connection per shop", icon: "stream" },
-      { title: "NATS leaf", detail: "Local shop connection", icon: "shop" },
-      { title: "Kubernetes", detail: "Frontend, backend, NATS snaps", icon: "service" },
+      { title: "Cloud JetStream", detail: "Orders on the shop’s subject", icon: "stream" },
+      { title: "Shop NATS leaf", detail: "Local JetStream copy over TLS", icon: "shop" },
+      { title: "KMS Trading", detail: "Pulls the shop’s order subject", icon: "service" },
     ],
     [
-      { title: "Delivery orders KV", detail: "Latest state kept 3 days", icon: "database" },
-      { title: "Timer + order limit", detail: "Release scheduled prep in steps", icon: "clock" },
-      { title: "KMS screen", detail: "Live updates over WebSocket", icon: "screen" },
+      { title: "KMS Trading", detail: "Checks and applies the order event", icon: "service" },
+      { title: "Local order KV", detail: "Latest state kept for three days", icon: "database" },
+      { title: "KMS screen", detail: "Trading pushes the update over WebSocket", icon: "screen" },
     ],
     [
       { title: "Delivery order shop", detail: "Ready + complete; local buffer", icon: "shop" },
@@ -215,7 +231,35 @@ function MiniArchitecture({ index, kiosk }: { index: number; kiosk: boolean }) {
       { title: "Ubuntu Core kiosk", detail: "snapd refreshes the UI and backend snaps overnight", icon: "shop" },
     ],
   ];
-  const diagrams = kiosk ? kioskDiagrams : kmsDiagrams;
+  const websiteDiagrams: MiniNodeData[][] = [
+    [
+      { title: "Brand team", detail: "Composes pages", icon: "partner" },
+      { title: "Storyblok", detail: "Stores content blocks", icon: "database" },
+      { title: "Nuxt website", detail: "Renders the published pages", icon: "screen" },
+    ],
+    [
+      { title: "Vue account form", detail: "Shows immediate feedback", icon: "screen" },
+      { title: ".NET account service", detail: "Enforces the change policy", icon: "service" },
+      { title: "Account update", detail: "Applies the approved change", icon: "key" },
+    ],
+    [
+      { title: "Basket", detail: "Pinia tracks what the customer is buying", icon: "model" },
+      { title: "Nuxt checkout", detail: "Guides the customer through the purchase", icon: "screen" },
+      { title: ".NET services", detail: "Handle the transaction", icon: "service" },
+    ],
+    [
+      { title: "Website forms", detail: "Support and Foundation submissions", icon: "screen" },
+      { title: "Zendesk or Power Automate", detail: "Routes each form", icon: "service" },
+      { title: "Existing team workflow", detail: "Queue or internal process", icon: "partner" },
+    ],
+    [
+      { title: "Website change", detail: "Ordering, gifts or account updates", icon: "screen" },
+      { title: "Vitest and Cypress", detail: "Check logic and browser journeys", icon: "service" },
+      { title: "Release checks", detail: "Catch regressions in customer journeys", icon: "model" },
+    ],
+  ];
+  const diagrams = website ? websiteDiagrams : kiosk ? kioskDiagrams : kmsDiagrams;
+  const kms = !kiosk && !website;
 
   return (
     <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-950/50">
@@ -228,27 +272,27 @@ function MiniArchitecture({ index, kiosk }: { index: number; kiosk: boolean }) {
           <HighlightText kiosk text="NATS used username and password authentication. Writes used request/reply, reads used JetStream-backed KV, and KMS services pulled by subject." />
         </p>
       )}
-      {!kiosk && index === 3 && (
-        <div className="flex flex-wrap items-center justify-center gap-1 rounded-lg bg-violet-50 px-2 py-2 text-[10px] text-violet-900 dark:bg-violet-950/40 dark:text-violet-200">
-          <span className="font-semibold">HMAC</span><span>→</span><span>Credential service</span><span>→</span><span className="font-semibold">JWT + NKey</span>
+      {kms && index === 3 && (
+        <div className="flex flex-wrap items-center justify-center gap-1 rounded-lg bg-neutral-50 px-2 py-2 text-[10px] text-neutral-900 dark:bg-neutral-950/40 dark:text-neutral-200">
+          <span className="font-semibold">HMAC</span><ArrowRightIcon /><span>Credential service</span><ArrowRightIcon /><span className="font-semibold">JWT + NKey</span>
         </div>
       )}
-      {!kiosk && index === 4 && (
-        <p className="rounded-lg bg-lime-50 px-3 py-2 text-[10px] leading-relaxed text-lime-900 dark:bg-lime-950/30 dark:text-lime-200">
-          Overnight cache refresh avoids repeated article-data downloads, leaving the link for new orders and partner updates.
+      {kms && index === 4 && (
+        <p className="rounded-lg bg-neutral-50 px-3 py-2 text-xs leading-relaxed text-neutral-700 dark:bg-neutral-950/30 dark:text-neutral-300">
+          Linux and Kubernetes run the shop services. An edge sidecar refreshes article data overnight to avoid repeated downloads when colleagues use the kitchen screen.
         </p>
       )}
-      {!kiosk && index === 5 && (
-        <p className="rounded-lg bg-sky-50 px-3 py-2 text-[10px] leading-relaxed text-sky-900 dark:bg-sky-950/30 dark:text-sky-200">
+      {kms && index === 5 && (
+        <p className="rounded-lg bg-neutral-50 px-3 py-2 text-[10px] leading-relaxed text-neutral-900 dark:bg-neutral-950/30 dark:text-neutral-200">
           In-store Kiosk, Drive Thru and POS till orders use their local leaf and in-store order KV.
         </p>
       )}
-      {!kiosk && index === 6 && (
+      {kms && index === 6 && (
         <div className="space-y-2">
-          <p className="rounded-lg bg-sky-50 px-3 py-2 text-[10px] leading-relaxed text-sky-900 dark:bg-sky-950/30 dark:text-sky-200">
+          <p className="rounded-lg bg-neutral-50 px-3 py-2 text-[10px] leading-relaxed text-neutral-900 dark:bg-neutral-950/30 dark:text-neutral-200">
             Online, status flows from the shop buffer through NATS to the cloud hub. A subject-based consumer sends it only to the relevant service. If the shop loses internet, updates wait locally until TLS reconnects.
           </p>
-          <p className="rounded-lg bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          <p className="rounded-lg bg-neutral-50 px-3 py-2 text-[10px] leading-relaxed text-neutral-900 dark:bg-neutral-950/30 dark:text-neutral-200">
             If a partner is down, its cloud service NAKs the event. JetStream keeps it pending and redelivers it to that service.
           </p>
         </div>
@@ -259,13 +303,40 @@ function MiniArchitecture({ index, kiosk }: { index: number; kiosk: boolean }) {
 
 export function SolutionWalkthrough({ study }: { study: CaseStudy }) {
   const kiosk = study.slug === "greggs-kiosk";
-  const labels = kiosk ? kioskStageLabels : kmsStageLabels;
+  const website = study.slug === "greggs-website";
+  const kms = !kiosk && !website;
+  const labels = website ? websiteStageLabels : kiosk ? kioskStageLabels : kmsStageLabels;
   const [activeIndex, setActiveIndex] = useState(kiosk ? kioskOrderFlow : 0);
   const [activeFailure, setActiveFailure] = useState<string | null>(null);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const step = study.solution.steps[activeIndex];
   const steps = study.solution.steps;
   const failure = failureModes.find((mode) => mode.id === activeFailure);
   const position = kiosk ? kioskTopics.indexOf(activeIndex) : activeIndex;
+  const mapId = `${study.slug}-architecture-map`;
+  const detailsId = `${study.slug}-architecture-details`;
+  const preview = previewIndex === activeIndex
+    ? { detail: step.detail, href: `#${detailsId}`, ref: previewRef }
+    : undefined;
+
+  useEffect(() => {
+    const element = previewRef.current;
+    if (!element?.getClientRects().length) return;
+    const { top } = element.getBoundingClientRect();
+    if (top < 12 || top > window.innerHeight - 72) {
+      element.scrollIntoView({
+        block: "nearest",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    }
+  }, [previewIndex]);
+
+  const select = (index: number) => {
+    setActiveFailure(null);
+    setActiveIndex(index);
+    setPreviewIndex(index);
+  };
   const go = (direction: number) => {
     setActiveFailure(null);
     const next = (position + direction + steps.length) % steps.length;
@@ -273,35 +344,35 @@ export function SolutionWalkthrough({ study }: { study: CaseStudy }) {
   };
 
   return (
-    <section aria-label={kiosk ? "Kiosk architecture walkthrough" : "Order architecture walkthrough"}>
+    <section aria-label={website ? "Website architecture walkthrough" : kiosk ? "Kiosk architecture walkthrough" : "Order architecture walkthrough"}>
       <div className="grid gap-5 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.1fr)] lg:items-start">
-        <figure className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-5">
+        <figure id={mapId} className="scroll-mt-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-5">
           <figcaption className="mb-4">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
-              {kiosk ? "Explore the solution" : "Order flow architecture"}
+              {kms ? "Order flow architecture" : "Explore the solution"}
             </p>
             <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-              {kiosk ? "Start with the order flow, then explore the work behind it." : "Select a part to follow it"}
+              {website ? "Choose a topic to see how the website works." : kiosk ? "Start with the order flow, then explore the work behind it." : "Select a step to see what happens."}
             </p>
           </figcaption>
 
-          {kiosk ? (
+          {!kms ? (
             <div className="space-y-2">
-              {kioskTopics.map((index) => (
-                <FlowNode key={index} index={index} activeIndex={activeIndex} labels={labels} select={setActiveIndex} showNumber={false} />
+              {(kiosk ? kioskTopics : labels.map((_, index) => index)).map((index) => (
+                <FlowNode key={index} index={index} activeIndex={activeIndex} labels={labels} select={select} preview={preview} showNumber={false} />
               ))}
             </div>
           ) : (
           <>
-          <div className="rounded-xl border border-sky-200 bg-sky-50/80 p-3 dark:border-sky-900 dark:bg-sky-950/30">
-            <p className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-sky-800 dark:text-sky-300">
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50/80 p-3 dark:border-neutral-900 dark:bg-neutral-950/30">
+            <p className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-800 dark:text-neutral-300">
               Azure cloud
             </p>
             {[0, 1, 2, 3].map((index) => (
               <div key={index}>
-                <FlowNode index={index} activeIndex={activeIndex} labels={labels} select={(next) => { setActiveFailure(null); setActiveIndex(next); }} />
+                <FlowNode index={index} activeIndex={activeIndex} labels={labels} select={select} preview={preview} />
                 {index < 3 && (
-                  <div aria-hidden="true" className="py-1 text-center text-sm text-neutral-400">↓</div>
+                  <ArrowDownIcon className="mx-auto my-1 text-neutral-400" />
                 )}
               </div>
             ))}
@@ -309,47 +380,51 @@ export function SolutionWalkthrough({ study }: { study: CaseStudy }) {
 
           <div
             aria-hidden="true"
-            className="my-2 rounded-lg border border-dashed border-navy-500/40 bg-navy-500/5 px-3 py-2 text-center"
+            className="my-2 rounded-lg border border-dashed border-neutral-400 bg-neutral-500/5 px-3 py-2 text-center"
           >
             <span className="text-xs font-medium text-neutral-800 dark:text-neutral-200">
-              ↕ One TLS connection per shop · independent subject pulls
+              ↕ One TLS connection per shop, with independent subject pulls
             </span>
           </div>
 
-          <div className="rounded-xl border border-lime-200 bg-lime-50/70 p-3 dark:border-lime-900 dark:bg-lime-950/20">
-            <p className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-lime-800 dark:text-lime-300">
-              Greggs shop · edge
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 dark:border-neutral-900 dark:bg-neutral-950/20">
+            <p className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-800 dark:text-neutral-300">
+              Greggs shop (edge)
             </p>
             {[4, 5].map((index) => (
               <div key={index}>
-                <FlowNode index={index} activeIndex={activeIndex} labels={labels} select={(next) => { setActiveFailure(null); setActiveIndex(next); }} />
+                <FlowNode index={index} activeIndex={activeIndex} labels={labels} select={select} preview={preview} />
                 {index === 4 && (
-                  <div aria-hidden="true" className="py-1 text-center text-sm text-neutral-400">↓</div>
+                  <ArrowDownIcon className="mx-auto my-1 text-neutral-400" />
                 )}
               </div>
             ))}
           </div>
 
-          <div aria-hidden="true" className="py-1 text-center text-xs text-amber-700 dark:text-amber-400">
-            ↑ Ready and completed events return to the cloud
+          <div aria-hidden="true" className="flex items-center justify-center gap-1 py-1 text-xs text-neutral-700 dark:text-neutral-400">
+            <ArrowUpIcon /> Ready and completed events return to the cloud
           </div>
-          <FlowNode index={6} activeIndex={activeIndex} labels={labels} select={(next) => { setActiveFailure(null); setActiveIndex(next); }} />
+          <FlowNode index={6} activeIndex={activeIndex} labels={labels} select={select} preview={preview} />
           </>
           )}
         </figure>
 
         <article
           key={activeIndex}
+          id={detailsId}
           aria-live="polite"
-          className="animate-fade-in rounded-2xl border border-neutral-200 bg-background p-5 motion-reduce:animate-none sm:p-7"
+          className="animate-fade-in scroll-mt-6 rounded-2xl border border-neutral-200 bg-background p-5 motion-reduce:animate-none sm:p-7"
         >
+          <a href={`#${mapId}`} className="mb-3 inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4 lg:hidden">
+            <ArrowUpIcon /> Back to steps
+          </a>
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
             {step.system}
           </p>
           <h3 className="mt-2 text-2xl font-medium tracking-tight">{step.title}</h3>
           <div className="mt-4 space-y-4">
-            <MiniArchitecture index={activeIndex} kiosk={kiosk} />
-            {!kiosk && <div>
+            <MiniArchitecture index={activeIndex} kiosk={kiosk} website={website} />
+            {kms && <div>
               <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">
                 Simulate a failure
               </p>
@@ -364,7 +439,7 @@ export function SolutionWalkthrough({ study }: { study: CaseStudy }) {
                       setActiveFailure(next);
                       if (next) setActiveIndex(mode.step);
                     }}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${activeFailure === mode.id ? "border-amber-700 bg-amber-100 font-semibold text-amber-950 dark:border-amber-500 dark:bg-amber-950/50 dark:text-amber-200" : "border-neutral-300 text-neutral-600 hover:border-neutral-500 dark:border-neutral-700 dark:text-neutral-300"}`}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${activeFailure === mode.id ? "border-foreground bg-foreground font-semibold text-background" : "border-neutral-300 text-neutral-600 hover:border-neutral-500 dark:border-neutral-700 dark:text-neutral-300"}`}
                   >
                     {mode.label}
                   </button>
@@ -372,14 +447,14 @@ export function SolutionWalkthrough({ study }: { study: CaseStudy }) {
               </div>
             </div>}
             <p aria-live="polite" className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-              {kiosk ? <HighlightText kiosk text={step.detail} /> : failure?.detail ?? step.detail}
+              {kms ? failure?.detail ?? step.detail : <HighlightText kiosk={kiosk} text={step.detail} />}
             </p>
             <div className="rounded-xl border-l-2 border-neutral-400 bg-neutral-100 px-4 py-3 dark:border-neutral-600 dark:bg-neutral-900">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-700 dark:text-neutral-300">
                 Why it helps
               </p>
               <p className="mt-1.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-                {kiosk ? <HighlightText kiosk text={step.rationale} /> : step.rationale}
+                {kms ? step.rationale : <HighlightText kiosk={kiosk} text={step.rationale} />}
               </p>
             </div>
             {step.image && (
@@ -401,7 +476,7 @@ export function SolutionWalkthrough({ study }: { study: CaseStudy }) {
           </div>
           <div className="mt-6 flex items-center justify-between gap-4 border-t border-neutral-200 pt-4 dark:border-neutral-800">
             <p className="font-mono text-xs text-neutral-500">
-              {kiosk ? "Topic" : "Step"} {position + 1} of {steps.length}
+              {kms ? "Step" : "Topic"} {position + 1} of {steps.length}
             </p>
             <div className="flex gap-2">
               <button

@@ -13,6 +13,6 @@
   <rect x="493" y="76" width="192" height="228" rx="24" fill="#DCE9E5"/>
   <rect x="531" y="111" width="116" height="79" rx="9" fill="#FFFDF8" stroke="#285A50" stroke-width="4"/>
   <path d="M518 203h143l-12 15H530z" fill="#285A50"/>
-  <text x="535" y="246" fill="#285A50" font-family="Arial,sans-serif" font-size="19" font-weight="700">Kiosk · POS</text>
+  <text x="535" y="246" fill="#285A50" font-family="Arial,sans-serif" font-size="19" font-weight="700">Kiosk, POS</text>
   <text x="518" y="271" fill="#285A50" font-family="Arial,sans-serif" font-size="19" font-weight="700">drive-through</text>
 </svg>

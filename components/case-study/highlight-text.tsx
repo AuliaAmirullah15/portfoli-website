@@ -3,6 +3,10 @@ const highlightedTerms = [
   "NATS request/reply",
   "shop order hub",
   "wired network",
+  "Storyblok",
+  "change policy",
+  "Zendesk",
+  "72% to 82%",
   "health check",
   "order history",
   "one screen for orders",
@@ -85,7 +89,7 @@ export function HighlightText({ text, kiosk = false }: { text: string; kiosk?: b
         terms.has(part.toLowerCase()) ? (
           <strong
             key={`${part}-${index}`}
-            className="rounded-sm bg-amber-400/20 px-0.5 font-semibold text-neutral-900 dark:bg-amber-300/15 dark:text-neutral-100"
+            className="rounded-sm bg-neutral-200 px-0.5 font-semibold text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
           >
             {part}
           </strong>

@@ -8,7 +8,7 @@ export default function WorkLoading() {
       <PageGrid className="pt-8">
         <div className={wideColumns}>
           <ProjectLink href="/#selected-work" direction="return" className="inline-flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
-            <ArrowLeftIcon className="size-4" />
+            <ArrowLeftIcon />
             Selected work
           </ProjectLink>
         </div>
@@ -17,7 +17,7 @@ export default function WorkLoading() {
       <PageGrid className="pt-16">
         <div className={contentColumns}>
           <p role="status" className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-neutral-500 dark:bg-neutral-300" />
             Loading project…
           </p>
           <div aria-hidden="true" className="mt-4">

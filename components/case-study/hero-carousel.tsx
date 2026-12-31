@@ -10,12 +10,19 @@ type Slide = {
   alt: string;
 };
 
-export function HeroCarousel({ slides }: { slides: Slide[] }) {
+export function HeroCarousel({
+  slides,
+  layout = "gallery",
+}: {
+  slides: Slide[];
+  layout?: "gallery" | "full-bleed";
+}) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const activeIndex = slides.length > 0 ? index % slides.length : 0;
   const slide = slides[activeIndex];
   const images = slide?.images ?? (slide?.image ? [{ image: slide.image, alt: slide.alt }] : []);
+  const edgeToEdge = layout === "full-bleed" && images.length === 1;
 
   useEffect(() => {
     if (paused || slides.length < 2) return;
@@ -39,11 +46,11 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
       }}
       className="relative"
     >
-      <div className="relative h-[480px] overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 sm:h-[560px] lg:h-[640px]">
-        <div className={`grid h-full items-center ${images.length > 1 ? "grid-cols-2 gap-4 px-5 sm:gap-8 sm:px-10 lg:gap-12 lg:px-16" : "grid-cols-1 px-6 sm:px-10"} py-6`}>
+      <div className={`relative overflow-hidden rounded-2xl ${edgeToEdge ? "aspect-video bg-black" : "h-[480px] border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 sm:h-[560px] lg:h-[640px]"}`}>
+        <div className={`grid h-full items-center ${edgeToEdge ? "grid-cols-1" : images.length > 1 ? "grid-cols-2 gap-4 px-5 py-6 sm:gap-8 sm:px-10 lg:gap-12 lg:px-16" : "grid-cols-1 px-6 py-6 sm:px-10"}`}>
           {images.map((item) => (
             <div key={`${index}-${item.alt}`} className="relative h-full min-w-0">
-              <div className="absolute inset-3 sm:inset-4">
+              <div className={`absolute ${edgeToEdge ? "inset-0" : "inset-3 sm:inset-4"}`}>
                 <Image
                   fill
                   src={item.image}
@@ -51,7 +58,7 @@ export function HeroCarousel({ slides }: { slides: Slide[] }) {
                   priority={index === 0}
                   placeholder="blur"
                   sizes={images.length > 1 ? "(min-width: 1024px) 520px, 45vw" : "(min-width: 1024px) 1180px, 100vw"}
-                  className="animate-fade-in object-contain motion-reduce:animate-none"
+                  className={`animate-fade-in motion-reduce:animate-none ${edgeToEdge ? "object-cover" : "object-contain"}`}
                 />
               </div>
             </div>

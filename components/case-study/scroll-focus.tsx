@@ -7,10 +7,12 @@ export function ScrollFocus({
   children,
   className = "",
   focusPosition = 0.48,
+  stackedOnly = false,
 }: {
   children: ReactNode;
   className?: string;
   focusPosition?: number;
+  stackedOnly?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const scheduleRef = useRef<(() => void) | null>(null);
@@ -26,6 +28,7 @@ export function ScrollFocus({
     );
     if (!items.length) return;
 
+    const multiColumn = stackedOnly ? window.matchMedia("(min-width: 40rem)") : null;
     let frame = 0;
     let activeIndex = 0;
     let hasMeasuredScroll = false;
@@ -35,36 +38,20 @@ export function ScrollFocus({
       const visualShift = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
       return rect.top + rect.height / 2 - visualShift;
     };
-    const focusCenters = () => {
-      const centers = items.map(layoutCenter);
-      const rows: number[][] = [];
-
-      items.forEach((item, index) => {
-        const top = centers[index] - item.offsetHeight / 2;
-        const row = rows.find((candidate) => {
-          const first = candidate[0];
-          const firstTop = centers[first] - items[first].offsetHeight / 2;
-          return Math.abs(top - firstTop) < 4 && Math.abs(item.offsetHeight - items[first].offsetHeight) < 4;
-        });
-        if (row) row.push(index);
-        else rows.push([index]);
-      });
-
-      for (const row of rows) {
-        if (row.length < 2) continue;
-        // Stagger same-row cards in the focus calculation so vertical scrolling can highlight each one.
-        row.sort((a, b) => items[a].getBoundingClientRect().left - items[b].getBoundingClientRect().left);
-        row.forEach((index, order) => { centers[index] += order * 72; });
-      }
-
-      return centers;
+    const clearFocus = () => {
+      delete root.dataset.scrollFocusEnhanced;
+      items.forEach((item) => delete item.dataset.scrollFocusActive);
     };
     const update = () => {
       frame = 0;
+      if (multiColumn?.matches) {
+        clearFocus();
+        return;
+      }
       const focusLine = window.innerHeight * focusPosition;
       let closestIndex = 0;
       let nearest = Number.POSITIVE_INFINITY;
-      const centers = focusCenters();
+      const centers = items.map(layoutCenter);
 
       for (const [index, center] of centers.entries()) {
         const distance = Math.abs(center - focusLine);
@@ -92,23 +79,28 @@ export function ScrollFocus({
       root.dataset.scrollFocusEnhanced = "true";
     };
     const scheduleUpdate = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
+      if (!frame && !multiColumn?.matches) frame = window.requestAnimationFrame(update);
+    };
+    const onLayoutChange = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      update();
     };
 
     scheduleRef.current = scheduleUpdate;
     update();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
+    multiColumn?.addEventListener("change", onLayoutChange);
 
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
+      multiColumn?.removeEventListener("change", onLayoutChange);
       if (frame) window.cancelAnimationFrame(frame);
       scheduleRef.current = null;
-      delete root.dataset.scrollFocusEnhanced;
-      items.forEach((item) => delete item.dataset.scrollFocusActive);
+      clearFocus();
     };
-  }, [focusPosition]);
+  }, [focusPosition, stackedOnly]);
 
   return (
     <div ref={rootRef} className={className}>

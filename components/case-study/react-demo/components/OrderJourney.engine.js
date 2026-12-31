@@ -190,14 +190,14 @@ function draw() {
   status[1].textContent = reconnect.nats > 0 ? 'Reconnecting over TLS…' : natsDown ? 'Waiting in outbox, jitter retry' : '';
   status[2].textContent = back ? 'Reconnecting over TLS…' : natsDown ? 'Cloud NATS is down' : offline ? 'Held in the cloud stream' : '';
   status[5].textContent = offline || natsDown ? 'Held in the shop buffer' : '';
-  status[6].textContent = partnerDown ? 'NAK · pending redelivery' : '';
+  status[6].textContent = partnerDown ? 'NAK (pending redelivery)' : '';
   const active = [
     natsDown && 'Cloud NATS down: orders wait in the outbox and retry',
     offline && 'Shop offline: the cloud keeps new orders, the shop holds updates',
     partnerDown && 'Partner unavailable: cloud service NAKs; JetStream holds and redelivers'
   ].filter(Boolean);
   showAlerts(tour ? [] : active);
-  if (tour && partnerDown) status[6].textContent = tour[step].parked ? 'NAK · pending redelivery' : 'JetStream redelivers';
+  if (tour && partnerDown) status[6].textContent = tour[step].parked ? 'NAK (pending redelivery)' : 'JetStream redelivers';
   const waitingNow = followed && followed.t === 0 && followed.dwell <= 0 && held(followed.step);
   if (followed && !tour) post(`#${followed.id} ${waitingNow ? 'is waiting for the connection' : STEPS[followed.step].c}`);
 }

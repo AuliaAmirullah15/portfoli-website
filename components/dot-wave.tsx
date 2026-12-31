@@ -8,8 +8,8 @@ const COLS = 170;
 const ROWS = 92;
 const OFF_PLANE = 99;
 
-const MUTED = { light: [200, 169, 108], dark: [158, 125, 77] } as const;
-const ACCENT = { light: [209, 147, 44], dark: [218, 170, 85] } as const;
+const MUTED = { light: [158, 158, 158], dark: [120, 120, 120] } as const;
+const ACCENT = { light: [82, 82, 82], dark: [185, 185, 185] } as const;
 
 const vertexShader = /* glsl */ `
   attribute float aRand;

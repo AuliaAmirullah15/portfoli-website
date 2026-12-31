@@ -15,7 +15,7 @@ export default function DeliveryEngineeringPage() {
       <PageGrid className="pt-8">
         <div className={wideColumns}>
           <Link href="/work/kitchen-management-system" className="group inline-flex items-center gap-2 text-sm text-neutral-500 transition-colors hover:text-foreground dark:text-neutral-400">
-            <ArrowLeftIcon className="size-4 transition-transform group-hover:-translate-x-1" />
+            <ArrowLeftIcon className="transition-transform group-hover:-translate-x-1" />
             Kitchen Management System case study
           </Link>
         </div>

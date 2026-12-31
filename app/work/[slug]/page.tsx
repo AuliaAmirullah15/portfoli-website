@@ -23,5 +23,5 @@ export default async function WorkPage({ params }: Props) {
   const { slug } = await params;
   const study = getCaseStudy(slug);
   if (!study) notFound();
-  return <CaseStudyView study={study} />;
+  return <CaseStudyView key={study.slug} study={study} />;
 }

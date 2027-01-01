@@ -1,7 +1,7 @@
 "use client";
 
 import { HighlightText } from "@/components/case-study/highlight-text";
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon } from "@/components/icons";
+import { ArrowDownIcon, ArrowRightIcon } from "@/components/icons";
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -48,46 +48,6 @@ const kioskOrderFlow = 3;
 const kioskTopics = [kioskOrderFlow, 0, 1, 2, 4, 5, 6];
 const websiteStageLabels = ["Storyblok components", "Click & Collect", "Gold Gift Card", "Accessibility and browser fixes", "Guest checkout", "Mobile number changes", "Forms and support"];
 const websiteBackendStart = 4;
-
-function FlowNode({
-  index,
-  activeIndex,
-  select,
-  labels,
-  preview,
-}: {
-  index: number;
-  activeIndex: number;
-  select: (index: number) => void;
-  labels: string[];
-  preview?: { detail: string; href: string };
-}) {
-  const active = activeIndex === index;
-  return (
-    <div>
-      <button
-        type="button"
-        aria-pressed={active}
-        onClick={() => select(index)}
-        className={`w-full rounded-lg border px-3 py-2.5 text-left transition-colors ${
-          active
-            ? "border-neutral-500 bg-neutral-100 text-neutral-900 dark:border-neutral-500 dark:bg-neutral-800 dark:text-neutral-100"
-            : "border-neutral-200 bg-background hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500"
-        }`}
-      >
-        <span className="text-sm font-semibold">{labels[index]}</span>
-      </button>
-      {active && preview && (
-        <div data-stage-preview className="mb-2 mt-2 rounded-lg border-l-2 border-neutral-400 bg-background px-3 py-3 motion-safe:animate-fade-in dark:border-neutral-600 lg:hidden">
-          <p role="status" className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">{preview.detail}</p>
-          <a href={preview.href} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold underline underline-offset-4">
-            See diagram and details <ArrowDownIcon />
-          </a>
-        </div>
-      )}
-    </div>
-  );
-}
 
 type MiniNodeData = CaseFlowNode & {
   logos?: boolean;
@@ -204,222 +164,331 @@ const kmsStatusFlow: MiniNodeData[] = [
   { title: "Relevant partner service", detail: "Pulls its own status subject", icon: "service" },
 ];
 
-function MiniArchitecture({ index, kiosk, website, flow }: {
-  index: number;
+const kioskDiagrams: MiniNodeData[][] = [
+  [
+    { title: "Customer", detail: "Browse, customise, pay, collect", icon: "partner" },
+    { title: "Flutter kiosk", detail: "Meal deals and upsell flow", icon: "screen" },
+    { title: "Order number", detail: "Clear collection handoff", icon: "model" },
+  ],
+  [
+    { title: "Order sharing", detail: "Loyalty, promotions, analytics", icon: "model" },
+    { title: "OnePub", detail: "Versioned Dart packages", icon: "database" },
+    { title: "Kiosk + POS + drive-through", detail: "Use shared packages", icon: "shop" },
+  ],
+  [
+    { title: "Flutter package", detail: "Shared Dart types for in-store orders", icon: "model" },
+    { title: "OnePub", detail: "Hosts the versioned model package", icon: "database" },
+    { title: "Kiosk, POS and drive-through", detail: "Use the same order model", icon: "screen" },
+  ],
+  [
+    { title: "Kiosk UI", detail: "Customer submits an order", icon: "screen" },
+    { title: "POS Trading service", detail: "Passes the order to Kiosk NATS", icon: "service" },
+    { title: "Kiosk NATS", detail: "Connects to KMS NATS over the wired shop network", icon: "stream" },
+    { title: "KMS NATS", detail: "Shop order hub", icon: "stream" },
+    { title: "KMS Trading service", detail: "Handles the incoming order", icon: "service" },
+    { title: "KMS UI", detail: "Polled KMS Trading every five seconds", icon: "screen" },
+  ],
+  [
+    { title: "UI snap", detail: "Flutter screens and shared OnePub packages", icon: "screen" },
+    { title: "Backend snap", detail: ".NET services in Kubernetes containers on Ubuntu Core", icon: "service" },
+    { title: "Kiosk NATS", detail: "Shares orders with KMS NATS", icon: "stream" },
+  ],
+  [
+    { title: "Kiosk app", detail: "Requests the guide and opens the PDF in a dialog", icon: "screen" },
+    { title: "HAProxy", detail: "Rewrites the local request using the kiosk’s system config", icon: "service" },
+    { title: "Storyblok CDN", detail: "Serves the allergen guide PDF", icon: "database" },
+  ],
+  [
+    { title: "Azure DevOps", detail: "Merge to master builds and publishes the snap", icon: "bus" },
+    { title: "Snap Store", detail: "A release channel for each shop cohort", icon: "database" },
+    { title: "Ubuntu Core kiosk", detail: "snapd refreshes the UI and backend snaps overnight", icon: "shop" },
+  ],
+];
+const websiteDiagrams: MiniNodeData[][] = [
+  [
+    { title: "Brand team", detail: "Composes pages", icon: "partner" },
+    { title: "Storyblok", detail: "Stores content blocks", icon: "database" },
+    { title: "Nuxt website", detail: "Renders the published pages", icon: "screen" },
+  ],
+  [
+    { title: "Product API", detail: "Provides nutrition and allergens", icon: "service" },
+    { title: "Reusable Vue component", detail: "Renders the same dietary data", icon: "model" },
+    { title: "Click & Collect and Storyblok pages", detail: "Show the same component", icon: "screen" },
+  ],
+  [
+    { title: "Customer picks a value", detail: "Gold Gift Card becomes available", icon: "model" },
+    { title: "Tooltip position", detail: "Adjusts X and Y to the screen", icon: "service" },
+    { title: "Gold Gift Card", detail: "Hint stays near the design", icon: "screen" },
+  ],
+  [
+    { title: "News list", detail: "Save the page and scroll position", icon: "screen" },
+    { title: "Article", detail: "Open the story", icon: "model" },
+    { title: "Back to News", detail: "Return to the same spot", icon: "screen" },
+  ],
+  [
+    { title: "Basket", detail: "Pinia tracks what the customer is buying", icon: "model" },
+    { title: ".NET guest endpoint", detail: "Lets the basket progress without sign-in", icon: "service" },
+    { title: "Guest checkout", detail: "Customer continues with the order", icon: "screen" },
+  ],
+  [
+    { title: "Vue account form", detail: "Shows a masked email address", icon: "screen" },
+    { title: ".NET account service", detail: "Enforces the change policy", icon: "service" },
+    { title: "Account update", detail: "Applies the approved change", icon: "key" },
+  ],
+  [
+    { title: "Website forms", detail: "Support and Foundation submissions", icon: "screen" },
+    { title: "Zendesk or Power Automate", detail: "Routes each form", icon: "service" },
+    { title: "Existing team workflow", detail: "Queue or internal process", icon: "partner" },
+  ],
+];
+
+type Stage = { index: number; label: string; icon: MiniNodeData["icon"] };
+type StageGroup = { label: string; icon?: MiniNodeData["icon"] | "cloud"; steps: readonly Stage[] };
+type WalkthroughConfig = { groups: readonly StageGroup[]; diagrams: MiniNodeData[][] };
+type SolutionStep = CaseStudy["solution"]["steps"][number];
+
+const kioskStages: Stage[] = kioskTopics.map((index) => ({
+  index,
+  label: kioskStageLabels[index],
+  icon: kioskDiagrams[index][0].icon,
+}));
+
+const websiteStages: Stage[] = websiteStageLabels.map((label, index) => ({
+  index,
+  label,
+  icon: websiteDiagrams[index][0].icon,
+}));
+
+const projectWalkthroughs: Partial<Record<string, WalkthroughConfig>> = {
+  "kitchen-management-system": { groups: kmsStageGroups, diagrams: kmsDiagrams },
+  "greggs-kiosk": { groups: [{ label: "Kiosk architecture", steps: kioskStages }], diagrams: kioskDiagrams },
+  "greggs-website": {
+    groups: [
+      { label: "Frontend", icon: "screen", steps: websiteStages.slice(0, websiteBackendStart) },
+      { label: "Backend and integrations", icon: "service", steps: websiteStages.slice(websiteBackendStart) },
+    ],
+    diagrams: websiteDiagrams,
+  },
+};
+
+function StepDetails({
+  step,
+  nodes,
+  returnFlow,
+  kioskOrder,
+  kiosk,
+  move,
+}: {
+  step: SolutionStep;
+  nodes?: MiniNodeData[];
+  returnFlow?: MiniNodeData[];
+  kioskOrder: boolean;
   kiosk: boolean;
-  website: boolean;
-  flow?: CaseFlowNode[];
+  move?: (direction: number) => void;
 }) {
-  const kioskDiagrams: MiniNodeData[][] = [
-    [
-      { title: "Customer", detail: "Browse, customise, pay, collect", icon: "partner" },
-      { title: "Flutter kiosk", detail: "Meal deals and upsell flow", icon: "screen" },
-      { title: "Order number", detail: "Clear collection handoff", icon: "model" },
-    ],
-    [
-      { title: "Order sharing", detail: "Loyalty, promotions, analytics", icon: "model" },
-      { title: "OnePub", detail: "Versioned Dart packages", icon: "database" },
-      { title: "Kiosk + POS + drive-through", detail: "Use shared packages", icon: "shop" },
-    ],
-    [
-      { title: "Flutter package", detail: "Shared Dart types for in-store orders", icon: "model" },
-      { title: "OnePub", detail: "Hosts the versioned model package", icon: "database" },
-      { title: "Kiosk, POS and drive-through", detail: "Use the same order model", icon: "screen" },
-    ],
-    [
-      { title: "Kiosk UI", detail: "Customer submits an order", icon: "screen" },
-      { title: "POS Trading service", detail: "Passes the order to Kiosk NATS", icon: "service" },
-      { title: "Kiosk NATS", detail: "Connects to KMS NATS over the wired shop network", icon: "stream" },
-      { title: "KMS NATS", detail: "Shop order hub", icon: "stream" },
-      { title: "KMS Trading service", detail: "Handles the incoming order", icon: "service" },
-      { title: "KMS UI", detail: "Polled KMS Trading every five seconds", icon: "screen" },
-    ],
-    [
-      { title: "UI snap", detail: "Flutter screens and shared OnePub packages", icon: "screen" },
-      { title: "Backend snap", detail: ".NET services in Kubernetes containers on Ubuntu Core", icon: "service" },
-      { title: "Kiosk NATS", detail: "Shares orders with KMS NATS", icon: "stream" },
-    ],
-    [
-      { title: "Kiosk app", detail: "Requests the guide and opens the PDF in a dialog", icon: "screen" },
-      { title: "HAProxy", detail: "Rewrites the local request using the kiosk’s system config", icon: "service" },
-      { title: "Storyblok CDN", detail: "Serves the allergen guide PDF", icon: "database" },
-    ],
-    [
-      { title: "Azure DevOps", detail: "Merge to master builds and publishes the snap", icon: "bus" },
-      { title: "Snap Store", detail: "A release channel for each shop cohort", icon: "database" },
-      { title: "Ubuntu Core kiosk", detail: "snapd refreshes the UI and backend snaps overnight", icon: "shop" },
-    ],
-  ];
-  const websiteDiagrams: MiniNodeData[][] = [
-    [
-      { title: "Brand team", detail: "Composes pages", icon: "partner" },
-      { title: "Storyblok", detail: "Stores content blocks", icon: "database" },
-      { title: "Nuxt website", detail: "Renders the published pages", icon: "screen" },
-    ],
-    [
-      { title: "Product API", detail: "Provides nutrition and allergens", icon: "service" },
-      { title: "Reusable Vue component", detail: "Renders the same dietary data", icon: "model" },
-      { title: "Click & Collect and Storyblok pages", detail: "Show the same component", icon: "screen" },
-    ],
-    [
-      { title: "Customer picks a value", detail: "Gold Gift Card becomes available", icon: "model" },
-      { title: "Tooltip position", detail: "Adjusts X and Y to the screen", icon: "service" },
-      { title: "Gold Gift Card", detail: "Hint stays near the design", icon: "screen" },
-    ],
-    [
-      { title: "News list", detail: "Save the page and scroll position", icon: "screen" },
-      { title: "Article", detail: "Open the story", icon: "model" },
-      { title: "Back to News", detail: "Return to the same spot", icon: "screen" },
-    ],
-    [
-      { title: "Basket", detail: "Pinia tracks what the customer is buying", icon: "model" },
-      { title: ".NET guest endpoint", detail: "Lets the basket progress without sign-in", icon: "service" },
-      { title: "Guest checkout", detail: "Customer continues with the order", icon: "screen" },
-    ],
-    [
-      { title: "Vue account form", detail: "Shows a masked email address", icon: "screen" },
-      { title: ".NET account service", detail: "Enforces the change policy", icon: "service" },
-      { title: "Account update", detail: "Applies the approved change", icon: "key" },
-    ],
-    [
-      { title: "Website forms", detail: "Support and Foundation submissions", icon: "screen" },
-      { title: "Zendesk or Power Automate", detail: "Routes each form", icon: "service" },
-      { title: "Existing team workflow", detail: "Queue or internal process", icon: "partner" },
-    ],
-  ];
-  const diagrams = website ? websiteDiagrams : kioskDiagrams;
-
+  const image = step.image;
   return (
-    <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-950/50">
-      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">
-        Component flow
-      </p>
-      <MiniFlow nodes={flow ?? diagrams[index]} vertical={kiosk && index === kioskOrderFlow} />
-      {kiosk && index === kioskOrderFlow && (
-        <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
-          <HighlightText kiosk text="NATS used username and password authentication. Writes used request/reply, reads used JetStream-backed KV, and KMS services pulled by subject." />
-        </p>
-      )}
-    </div>
-  );
-}
-
-function KmsStepDetails({ step, index }: {
-  step: CaseStudy["solution"]["steps"][number];
-  index: number;
-}) {
-  return (
-    <div className="space-y-3 text-left motion-safe:animate-kms-step-in">
-      <h4 className="hidden text-xl font-bold tracking-tight lg:block">{step.title}</h4>
-      <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300"><HighlightText text={step.detail} /></p>
-      {index === 4 ? (
-        <div className="space-y-4">
-          <div>
-            <p className="mb-2 text-base font-semibold sm:text-lg">Cloud to shop</p>
-            <MiniFlow nodes={kmsDiagrams[index]} />
-          </div>
-          <div>
-            <p className="mb-2 text-base font-semibold sm:text-lg">Shop to cloud</p>
-            <MiniFlow nodes={kmsStatusFlow} reverse />
-          </div>
+    <div className="min-w-0 space-y-3 text-left motion-safe:animate-architecture-step-in">
+      <h4 className="break-words text-xl font-bold tracking-tight"><HighlightText kiosk={kiosk} text={step.title} /></h4>
+      <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300"><HighlightText kiosk={kiosk} text={step.detail} /></p>
+      {nodes && (
+        <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-950/50">
+          {returnFlow ? (
+            <div className="space-y-4">
+              <div>
+                <p className="mb-2 text-base font-semibold sm:text-lg">Cloud to shop</p>
+                <MiniFlow nodes={nodes} />
+              </div>
+              <div>
+                <p className="mb-2 text-base font-semibold sm:text-lg">Shop to cloud</p>
+                <MiniFlow nodes={returnFlow} reverse />
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">
+                Component flow
+              </p>
+              <MiniFlow nodes={nodes} vertical={kioskOrder} />
+            </>
+          )}
+          {kioskOrder && (
+            <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+              <HighlightText kiosk text="NATS used username and password authentication. Writes used request/reply, reads used JetStream-backed KV, and KMS services pulled by subject." />
+            </p>
+          )}
         </div>
-      ) : <MiniFlow nodes={kmsDiagrams[index]} />}
-      <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300"><HighlightText text={step.rationale} /></p>
-      {step.image && (
+      )}
+      <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300"><HighlightText kiosk={kiosk} text={step.rationale} /></p>
+      {image && (
         <figure>
           <Image
-            src={step.image.image}
-            alt={step.image.caption}
-            placeholder="blur"
+            src={image.image}
+            alt={image.caption}
+            placeholder={image.image.blurDataURL ? "blur" : "empty"}
             sizes="(min-width: 1024px) 560px, 100vw"
-            className="mx-auto h-auto max-h-52 w-auto max-w-full rounded-lg object-contain"
+            className="mx-auto h-auto max-h-80 w-auto max-w-full rounded-lg object-contain"
           />
-          <figcaption className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">{step.image.caption}</figcaption>
+          <figcaption className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">{image.caption}</figcaption>
         </figure>
+      )}
+      {step.video && (
+        <figure>
+          <div className="grid place-items-center rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-700 dark:bg-neutral-950">
+            <video
+              aria-label={step.video.caption}
+              className="aspect-[6/13] w-44 max-w-full rounded-lg bg-white object-contain"
+              src={step.video.src}
+              poster={step.video.poster}
+              controls
+              muted
+              playsInline
+              preload="none"
+            />
+          </div>
+          <figcaption className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">{step.video.caption}</figcaption>
+        </figure>
+      )}
+      {move && (
+        <div className="flex flex-wrap justify-between gap-2 border-t border-neutral-200 pt-3 dark:border-neutral-700">
+          <button type="button" onClick={() => move(-1)} className="rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground dark:border-neutral-600">
+            Previous
+          </button>
+          <button type="button" onClick={() => move(1)} className="rounded-full bg-foreground px-3 py-1.5 text-sm font-medium text-background hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
+            Next
+          </button>
+        </div>
       )}
     </div>
   );
 }
 
-function KmsSolutionWalkthrough({ study }: { study: CaseStudy }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+export function SolutionWalkthrough({ study }: { study: CaseStudy }) {
+  const steps = study.solution.steps;
+  const config = projectWalkthroughs[study.slug];
+  const groups: readonly StageGroup[] = config?.groups ?? [{
+    label: "Architecture steps",
+    steps: steps.map((step, index) => ({
+      index,
+      label: step.system,
+      icon: step.flow?.[0]?.icon ?? "model",
+    })),
+  }];
+  const stages = groups.flatMap((group) => group.steps);
+  const [activeIndex, setActiveIndex] = useState(stages[0].index);
   const [ribbon, setRibbon] = useState<{ index: number; height: number; top: number; bottom: number; destination: number } | null>(null);
   const flowRef = useRef<HTMLElement>(null);
+  const navigationRef = useRef<HTMLDivElement>(null);
   const activeStepRef = useRef<HTMLButtonElement>(null);
   const detailRef = useRef<HTMLElement>(null);
-  const detailId = "kms-order-flow-details";
+  const detailId = study.slug === "kitchen-management-system" ? "kms-order-flow-details" : `${study.slug}-architecture-details`;
+  const kiosk = study.slug === "greggs-kiosk";
+  const step = steps[activeIndex];
 
   useEffect(() => {
     const flow = flowRef.current;
+    const navigation = navigationRef.current;
     const button = activeStepRef.current;
     const detail = detailRef.current;
-    if (!flow || !button || !detail) return;
+    if (!flow || !navigation || !button || !detail) return;
 
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const flowBounds = flow.getBoundingClientRect();
       const buttonBounds = button.getBoundingClientRect();
       const detailBounds = detail.getBoundingClientRect();
       if (!detailBounds.height) return;
 
-      setRibbon({
+      const nextRibbon = {
         index: activeIndex,
         height: flowBounds.height,
         top: buttonBounds.top - flowBounds.top,
         bottom: buttonBounds.bottom - flowBounds.top,
         destination: detailBounds.top - flowBounds.top,
-      });
-    });
-    observer.observe(flow);
-    observer.observe(button);
-    observer.observe(detail);
-    return () => observer.disconnect();
+      };
+      setRibbon((current) =>
+        current?.index === nextRibbon.index &&
+        current.height === nextRibbon.height &&
+        current.top === nextRibbon.top &&
+        current.bottom === nextRibbon.bottom &&
+        current.destination === nextRibbon.destination
+          ? current
+          : nextRibbon,
+      );
+    };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(flow);
+    observer?.observe(navigation);
+    observer?.observe(button);
+    observer?.observe(detail);
+    window.addEventListener("resize", measure);
+    const frame = window.requestAnimationFrame(measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measure);
+      window.cancelAnimationFrame(frame);
+    };
   }, [activeIndex]);
 
+  const select = (index: number, focus = false) => {
+    const button = navigationRef.current?.querySelector<HTMLButtonElement>(`[data-architecture-step="${index}"]`);
+    if (focus) button?.focus({ preventScroll: true });
+    setActiveIndex(index);
+    if (focus || !window.matchMedia("(min-width: 64rem)").matches) {
+      window.requestAnimationFrame(() => button?.scrollIntoView({ block: "nearest" }));
+    }
+  };
+
+  const move = (direction: number) => {
+    const position = stages.findIndex(({ index }) => index === activeIndex);
+    select(stages[(position + direction + stages.length) % stages.length].index, true);
+  };
+
+  const details = {
+    step,
+    nodes: step.flow ?? config?.diagrams[activeIndex],
+    returnFlow: study.slug === "kitchen-management-system" && activeIndex === 4 ? kmsStatusFlow : undefined,
+    kiosk,
+    kioskOrder: kiosk && activeIndex === kioskOrderFlow,
+    move: stages.length > 1 ? move : undefined,
+  };
+
   return (
-    <section ref={flowRef} aria-label="KMS order flow" className="grid lg:grid-cols-[minmax(0,0.75fr)_4rem_minmax(0,1.25fr)]">
-      <div className="space-y-5">
-        {kmsStageGroups.map((group) => (
+    <section ref={flowRef} aria-label={`${study.title} architecture walkthrough`} className="grid min-w-0 lg:grid-cols-[minmax(0,0.75fr)_4rem_minmax(0,1.25fr)]">
+      <div ref={navigationRef} id={`${study.slug}-architecture-map`} className="min-w-0 space-y-5">
+        {groups.map((group) => (
           <div key={group.label} className="border-t border-neutral-200 pt-4 first:border-0 first:pt-0 dark:border-neutral-800">
             <h4 className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-neutral-700 dark:text-neutral-300">
-              <MiniIcon kind={group.icon} />
+              {group.icon && <MiniIcon kind={group.icon} />}
               {group.label}
             </h4>
             <ol aria-label={group.label} className="space-y-2">
               {group.steps.map(({ index, label, icon }) => {
-                const step = study.solution.steps[index];
                 const active = activeIndex === index;
                 return (
-                  <li key={step.title} className="relative pl-7 after:absolute after:top-6 after:-bottom-8 after:left-[5px] after:w-px after:bg-neutral-300 last:after:hidden dark:after:bg-neutral-700">
+                  <li key={index} className="relative pl-7 after:absolute after:top-6 after:-bottom-8 after:left-[5px] after:w-px after:bg-neutral-300 last:after:hidden dark:after:bg-neutral-700">
                     <span
                       aria-hidden="true"
                       className={`absolute top-6 left-0 z-10 size-[11px] -translate-y-1/2 rounded-full border-2 motion-safe:transition-colors ${active ? "border-foreground bg-foreground ring-4 ring-neutral-200 dark:ring-neutral-800" : "border-neutral-400 bg-background dark:border-neutral-500"}`}
                     />
-                    <div className="relative">
-                      <button
-                        ref={active ? activeStepRef : undefined}
-                        type="button"
-                        aria-expanded={active}
-                        aria-controls={active ? `${detailId} ${detailId}-mobile` : undefined}
-                        onClick={(event) => {
-                          setActiveIndex(index);
-                          const button = event.currentTarget;
-                          if (!window.matchMedia("(min-width: 1024px)").matches) {
-                            window.requestAnimationFrame(() => button.scrollIntoView({ block: "nearest" }));
-                          }
-                        }}
-                        className={`group/step relative flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-4 py-3 text-left text-sm focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:transition-colors ${active ? "z-10 -top-0.5 bg-neutral-100 font-bold shadow-sm dark:bg-neutral-800 max-lg:top-0 max-lg:rounded-b-none max-lg:shadow-none lg:rounded-r-none" : "bg-neutral-50 font-semibold inset-ring inset-ring-neutral-200 hover:bg-neutral-100 hover:inset-ring-neutral-400 dark:bg-neutral-900 dark:inset-ring-neutral-700 dark:hover:bg-neutral-800 dark:hover:inset-ring-neutral-500"}`}
-                      >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <MiniIcon kind={icon} />
-                          <span>{label}</span>
-                        </span>
-                        <ArrowRightIcon className={`text-neutral-500 dark:text-neutral-400 ${active ? "rotate-90 lg:hidden" : "motion-safe:transition-transform motion-safe:group-hover/step:translate-x-0.5"}`} />
-                      </button>
-                    </div>
+                    <button
+                      ref={active ? activeStepRef : undefined}
+                      type="button"
+                      data-architecture-step={index}
+                      aria-expanded={active}
+                      aria-controls={active ? `${detailId} ${detailId}-mobile` : undefined}
+                      onClick={() => select(index)}
+                      className={`group/step relative flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-4 py-3 text-left text-sm focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:transition-colors ${active ? "z-10 -top-0.5 bg-neutral-100 font-bold shadow-sm dark:bg-neutral-800 max-lg:top-0 max-lg:rounded-b-none max-lg:shadow-none lg:rounded-r-none" : "bg-neutral-50 font-semibold inset-ring inset-ring-neutral-200 hover:bg-neutral-100 hover:inset-ring-neutral-400 dark:bg-neutral-900 dark:inset-ring-neutral-700 dark:hover:bg-neutral-800 dark:hover:inset-ring-neutral-500"}`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <MiniIcon kind={icon} />
+                        <span className="break-words">{label}</span>
+                      </span>
+                      <ArrowRightIcon className={`text-neutral-500 dark:text-neutral-400 ${active ? "rotate-90 lg:hidden" : "motion-safe:transition-transform motion-safe:group-hover/step:translate-x-0.5"}`} />
+                    </button>
                     {active && (
-                      <div id={`${detailId}-mobile`} className="rounded-b-xl bg-neutral-100 px-4 pt-1 pb-4 shadow-sm dark:bg-neutral-800 lg:hidden">
-                        <KmsStepDetails step={step} index={index} />
-                      </div>
+                      <article id={`${detailId}-mobile`} className="rounded-b-xl bg-neutral-100 px-4 pt-1 pb-4 shadow-sm dark:bg-neutral-800 lg:hidden">
+                        <StepDetails {...details} />
+                      </article>
                     )}
                   </li>
                 );
@@ -434,174 +503,15 @@ function KmsSolutionWalkthrough({ study }: { study: CaseStudy }) {
             key={activeIndex}
             viewBox={`0 0 64 ${ribbon.height}`}
             preserveAspectRatio="none"
-            className="absolute inset-y-0 -left-px z-10 h-full w-[calc(100%_+_2px)] fill-neutral-100 drop-shadow-sm motion-safe:animate-kms-connector-in dark:fill-neutral-800"
+            className="absolute inset-y-0 -left-px z-10 h-full w-[calc(100%_+_2px)] fill-neutral-100 drop-shadow-sm motion-safe:animate-architecture-ribbon-in dark:fill-neutral-800"
           >
             <path d={`M0 ${ribbon.top} C32 ${ribbon.top} 32 ${ribbon.destination + 18} 64 ${ribbon.destination + 18} V${ribbon.destination + 46} C32 ${ribbon.destination + 46} 32 ${ribbon.bottom} 0 ${ribbon.bottom}Z`} />
           </svg>
         )}
       </div>
-      <article ref={detailRef} id={detailId} aria-live="polite" className="relative -top-0.5 hidden rounded-l-lg rounded-r-2xl bg-neutral-100 p-5 text-left shadow-sm dark:bg-neutral-800 lg:block">
-        <KmsStepDetails key={activeIndex} step={study.solution.steps[activeIndex]} index={activeIndex} />
+      <article ref={detailRef} id={detailId} aria-live="polite" className="relative -top-0.5 hidden min-w-0 rounded-l-lg rounded-r-2xl bg-neutral-100 p-5 text-left shadow-sm dark:bg-neutral-800 lg:block">
+        <StepDetails key={activeIndex} {...details} />
       </article>
-    </section>
-  );
-}
-
-export function SolutionWalkthrough({ study }: { study: CaseStudy }) {
-  return study.slug === "kitchen-management-system"
-    ? <KmsSolutionWalkthrough study={study} />
-    : <StandardSolutionWalkthrough study={study} />;
-}
-
-function StandardSolutionWalkthrough({ study }: { study: CaseStudy }) {
-  const kiosk = study.slug === "greggs-kiosk";
-  const website = study.slug === "greggs-website";
-  const labels = website ? websiteStageLabels : kiosk ? kioskStageLabels : study.solution.steps.map((step) => step.system);
-  const [activeIndex, setActiveIndex] = useState(kiosk ? kioskOrderFlow : 0);
-  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
-  const mapRef = useRef<HTMLElement>(null);
-  const step = study.solution.steps[activeIndex];
-  const steps = study.solution.steps;
-  const position = kiosk ? kioskTopics.indexOf(activeIndex) : activeIndex;
-  const mapId = `${study.slug}-architecture-map`;
-  const detailsId = `${study.slug}-architecture-details`;
-  const preview = previewIndex === activeIndex
-    ? { detail: step.detail, href: `#${detailsId}` }
-    : undefined;
-
-  useEffect(() => {
-    const element = mapRef.current?.querySelector("[data-stage-preview]");
-    if (!element?.getClientRects().length) return;
-    const { top } = element.getBoundingClientRect();
-    if (top < 12 || top > window.innerHeight - 72) {
-      element.scrollIntoView({
-        block: "nearest",
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      });
-    }
-  }, [previewIndex]);
-
-  const select = (index: number) => {
-    setActiveIndex(index);
-    setPreviewIndex(index);
-  };
-  const go = (direction: number) => {
-    const next = (position + direction + steps.length) % steps.length;
-    setActiveIndex(kiosk ? kioskTopics[next] : next);
-  };
-
-  return (
-    <section aria-label={`${study.title} architecture walkthrough`}>
-      <div className="grid gap-5 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.1fr)] lg:items-start">
-        <figure ref={mapRef} id={mapId} className="scroll-mt-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-5">
-          <figcaption className="mb-4">
-            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
-              Explore the solution
-            </p>
-            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-              {website ? "Explore the design choices behind publishing, ordering and account changes." : kiosk ? "Start with the order flow, then explore the work behind it." : "Select a step to see what happens."}
-            </p>
-          </figcaption>
-
-          <div className="space-y-2">
-            {(kiosk ? kioskTopics : labels.map((_, index) => index)).map((index) => (
-              <div key={index}>
-                {website && (index === 0 || index === websiteBackendStart) && (
-                  <p className="mb-2 mt-3 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
-                    {index === 0 ? "Frontend" : "Backend and integrations"}
-                  </p>
-                )}
-                <FlowNode index={index} activeIndex={activeIndex} labels={labels} select={select} preview={preview} />
-              </div>
-            ))}
-          </div>
-        </figure>
-
-        <article
-          key={activeIndex}
-          id={detailsId}
-          aria-live="polite"
-          className="animate-fade-in scroll-mt-6 rounded-2xl border border-neutral-200 bg-background p-5 motion-reduce:animate-none sm:p-7"
-        >
-          <a href={`#${mapId}`} className="mb-3 inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4 lg:hidden">
-            <ArrowUpIcon /> Back to steps
-          </a>
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
-            {step.system}
-          </p>
-          <h3 className="mt-2 text-2xl font-medium tracking-tight">{website ? <HighlightText text={step.title} /> : step.title}</h3>
-          <div className="mt-4 space-y-4">
-            <MiniArchitecture index={activeIndex} kiosk={kiosk} website={website} flow={step.flow} />
-            <p aria-live="polite" className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-              <HighlightText kiosk={kiosk} text={step.detail} />
-            </p>
-            <div className="rounded-xl border-l-2 border-neutral-400 bg-neutral-100 px-4 py-3 dark:border-neutral-600 dark:bg-neutral-900">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-700 dark:text-neutral-300">
-                Why it helps
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-                <HighlightText kiosk={kiosk} text={step.rationale} />
-              </p>
-            </div>
-            {step.image && (
-              <figure>
-                <div className="overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-950">
-                  <Image
-                    src={step.image.image}
-                    alt={step.image.caption}
-                    placeholder="blur"
-                    sizes="(min-width: 1024px) 560px, 100vw"
-                    className={step.image.image.height > step.image.image.width ? "mx-auto max-h-96 w-auto object-contain" : "h-auto w-full"}
-                  />
-                </div>
-                <figcaption className="mt-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-                  {step.image.caption}
-                </figcaption>
-              </figure>
-            )}
-            {step.video && (
-              <figure>
-                <div className="grid place-items-center rounded-xl border border-neutral-200 bg-neutral-100 p-3 dark:border-neutral-700 dark:bg-neutral-950">
-                  <video
-                    aria-label={step.video.caption}
-                    className="aspect-[6/13] w-44 max-w-full rounded-lg bg-white object-contain"
-                    src={step.video.src}
-                    poster={step.video.poster}
-                    controls
-                    muted
-                    playsInline
-                    preload="none"
-                  />
-                </div>
-                <figcaption className="mt-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-                  {step.video.caption}
-                </figcaption>
-              </figure>
-            )}
-          </div>
-          <div className="mt-6 flex items-center justify-between gap-4 border-t border-neutral-200 pt-4 dark:border-neutral-800">
-            <p className="font-mono text-xs text-neutral-500">
-              Topic {position + 1} of {steps.length}
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => go(-1)}
-                className="rounded-full border border-neutral-300 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                onClick={() => go(1)}
-                className="rounded-full border border-foreground bg-foreground px-3 py-1.5 text-sm font-medium text-background transition-opacity hover:opacity-80"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        </article>
-      </div>
     </section>
   );
 }

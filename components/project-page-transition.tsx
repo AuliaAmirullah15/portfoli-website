@@ -1,77 +1,65 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { createContext, useContext, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 
-type Direction = "open" | "return";
-type StartWipe = (href: string, direction: Direction) => boolean;
-const WipeContext = createContext<StartWipe | null>(null);
-const WIPE_DURATION = 410;
+const TransitionContext = createContext<((href: string) => void) | null>(null);
 
 export function ProjectPageTransition({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const panel = useRef<HTMLDivElement>(null);
-  const running = useRef(false);
+  const animation = useRef<Animation | null>(null);
 
-  const startWipe: StartWipe = (href, direction) => {
+  useEffect(() => () => animation.current?.cancel(), []);
+
+  const playFade = (href: string) => {
     const element = panel.current;
-    if (!element?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    if (running.current) return true;
-    if (new URL(href, window.location.href).pathname === window.location.pathname) return false;
+    if (
+      !element?.animate ||
+      animation.current ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      new URL(href, window.location.href).pathname === window.location.pathname
+    ) return;
 
-    running.current = true;
     element.hidden = false;
-    const start = direction === "open" ? "88%" : "-88%";
-    const end = direction === "open" ? "-88%" : "88%";
-    const wipe = element.animate(
-      [{ transform: `translateX(${start})` }, { transform: `translateX(${end})` }],
-      { duration: WIPE_DURATION, easing: "cubic-bezier(0.35, 0.12, 0.65, 0.88)", fill: "both" },
+    const fade = element.animate(
+      [
+        { opacity: 0, easing: "ease-out" },
+        { opacity: 0.22, offset: 0.3, easing: "ease-in-out" },
+        { opacity: 0 },
+      ],
+      { duration: 220, fill: "both" },
     );
+    animation.current = fade;
 
-    let navigated = false;
-    const navigate = () => {
-      if (navigated) return;
-      navigated = true;
-      router.push(href);
-    };
-    // The panel covers the viewport at the midpoint. Route loading can continue as it exits.
-    const midpoint = window.setTimeout(navigate, WIPE_DURATION / 2);
     const finish = () => {
-      window.clearTimeout(midpoint);
-      navigate();
       element.hidden = true;
-      running.current = false;
-      wipe.cancel();
+      animation.current = null;
+      fade.cancel();
     };
-    void wipe.finished.then(finish, finish);
-    return true;
+
+    void fade.finished.then(finish, finish);
   };
 
   return (
-    <WipeContext.Provider value={startWipe}>
+    <TransitionContext.Provider value={playFade}>
       {children}
-      <div ref={panel} className="project-wipe" aria-hidden="true" hidden />
-    </WipeContext.Provider>
+      <div ref={panel} className="page-transition-surface" aria-hidden="true" hidden />
+    </TransitionContext.Provider>
   );
 }
 
 export function ProjectLink({
   href,
-  direction = "open",
   className,
   children,
 }: {
   href: string;
-  direction?: Direction;
   className?: string;
   children: ReactNode;
 }) {
-  const startWipe = useContext(WipeContext);
+  const playFade = useContext(TransitionContext);
   return (
-    <Link href={href} className={className} onNavigate={(event) => {
-      if (startWipe?.(href, direction)) event.preventDefault();
-    }}>
+    <Link href={href} className={className} onNavigate={() => playFade?.(href)}>
       {children}
     </Link>
   );

@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <div className="project-wipe page-load-wipe" aria-hidden="true" />
+        <div className="page-transition-surface page-entry-fade" aria-hidden="true" />
         <SmoothScroll />
         <ProjectPageTransition>
           {children}

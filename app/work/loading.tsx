@@ -7,7 +7,7 @@ export default function WorkLoading() {
     <main id="main-content" className="pb-24">
       <PageGrid className="pt-8">
         <div className={wideColumns}>
-          <ProjectLink href="/#selected-work" direction="return" className="inline-flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <ProjectLink href="/#selected-work" className="inline-flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
             <ArrowLeftIcon />
             Selected work
           </ProjectLink>

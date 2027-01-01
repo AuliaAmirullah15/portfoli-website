@@ -47,7 +47,6 @@ export function CaseStudyView({ study }: { study: CaseStudy }) {
         <div className={`${wideColumns} flex items-center justify-between`}>
           <ProjectLink
             href="/#selected-work"
-            direction="return"
            className={`group inline-flex items-center gap-2 text-sm transition-colors hover:text-black dark:hover:text-white ${muted}`}
           >
             <ArrowLeftIcon className="transition-transform duration-300 group-hover:-translate-x-1 motion-reduce:transition-none" />

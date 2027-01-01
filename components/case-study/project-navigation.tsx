@@ -64,7 +64,7 @@ export function ProjectNavigation({ slug }: { slug: string }) {
           <div>
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
               <h2 className="text-xl font-medium tracking-tight">More selected work</h2>
-              <ProjectLink href="/#selected-work" direction="return" className="text-sm font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground dark:text-neutral-300 dark:decoration-neutral-600">
+              <ProjectLink href="/#selected-work" className="text-sm font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground dark:text-neutral-300 dark:decoration-neutral-600">
                 See all projects
               </ProjectLink>
             </div>

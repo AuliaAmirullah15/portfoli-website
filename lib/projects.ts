@@ -76,23 +76,25 @@ export const projects: Project[] = [
     id: "katie-jayne",
     title: "Katie Jayne",
     description:
-      "Production-quality e-commerce storefront for a premium glassware brand. I built it with React, Next.js, and TypeScript which has features such as product catalogues, cart, checkout, Redux state management, Mailchimp integration, and Playwright end-to-end tests.",
+      "My first React project was a glassware storefront built with Next.js and TypeScript. I built the catalogue and product pages, a basket and favourites that persist in the browser, and a Mailchimp newsletter signup.",
     image: katieJayne,
     logo: katieJayneLogo,
     kind: "Web",
     status: "Live",
     url: "https://katie-jayne.vercel.app/",
+    caseStudy: true,
   },
   {
     id: "iphone-clone",
     title: "iPhone Clone",
     description:
-      "Interactive clone of Apple's iPhone product page, built to master 3D rendering and scroll-driven animation. It has real-time device rotation with Three.js, fluid reveals with GSAP, and storytelling-led UI architecture.",
+      "I built this iPhone product-page study to learn browser 3D and motion. It pairs a rotatable Three.js phone with selectable sizes and finishes, GSAP scroll sequences and a video carousel timed to playback.",
     image: iphoneClone,
     logo: appleLogo,
     monochromeLogo: true,
     kind: "Web",
     status: "Live",
     url: "https://apple16-clone.vercel.app/",
+    caseStudy: true,
   },
 ];

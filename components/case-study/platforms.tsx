@@ -9,10 +9,14 @@ import kubernetes from "@/assets/images/logos/platforms/kubernetes.svg";
 import linux from "@/assets/images/logos/platforms/linux.svg";
 import mongo from "@/assets/images/logos/platforms/mongodb.svg";
 import nats from "@/assets/images/logos/platforms/nats.svg";
+import nextjs from "@/assets/images/logos/platforms/nextjs.svg";
 import nuxt from "@/assets/images/logos/platforms/nuxtjs.svg";
 import quasar from "@/assets/images/logos/platforms/quasar.svg";
+import react from "@/assets/images/logos/platforms/react.svg";
+import redux from "@/assets/images/logos/platforms/redux.svg";
 import storyblok from "@/assets/images/logos/platforms/storyblok.svg";
 import terraform from "@/assets/images/logos/platforms/terraform.svg";
+import three from "@/assets/images/logos/platforms/threejs.svg";
 import ubuntu from "@/assets/images/logos/platforms/ubuntu.svg";
 import vue from "@/assets/images/logos/platforms/vuejs.svg";
 
@@ -34,6 +38,11 @@ const platforms = {
   nuxt: { name: "Nuxt", role: "Renders pages for the web", icon: nuxt },
   storyblok: { name: "Storyblok", role: "Lets editors publish content", icon: storyblok },
   cypress: { name: "Cypress", role: "Tests customer journeys in a browser", icon: cypress },
+  react: { name: "React and TypeScript", role: "Build typed, reusable storefront components", icon: react },
+  nextjs: { name: "Next.js", role: "Routes catalogue pages and handles newsletter requests", icon: nextjs },
+  redux: { name: "Redux Toolkit", role: "Keeps the basket and favourites in sync across screens", icon: redux },
+  reactMotion: { name: "React and GSAP", role: "Connect component state to scroll and animation timelines", icon: react },
+  three: { name: "Three.js and React Three Fiber", role: "Render and control the 3D viewer in WebGL", icon: three },
 };
 
 export type PlatformId = keyof typeof platforms;

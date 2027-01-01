@@ -28,11 +28,18 @@ import erpCharts from "@/assets/images/projects/activate-erp/dashboard-charts.jp
 import erpDesktopLogin from "@/assets/images/projects/activate-erp/desktop_login.jpg";
 import erpMobileLogin from "@/assets/images/projects/activate-erp/login.jpg";
 import erpInventory from "@/assets/images/projects/activate-erp/inventory.jpg";
-import erpLocalisation from "@/assets/images/projects/activate-erp/dashboard-localisation.jpg";
+import erpLocalisation from "@/assets/images/projects/activate-erp/stock-localisation.jpg";
 import erpReceiving from "@/assets/images/projects/activate-erp/goods_receive_results.jpg";
 import erpDelivery from "@/assets/images/projects/activate-erp/delivery_details.jpg";
 import erpPicking from "@/assets/images/projects/activate-erp/picking_details.jpg";
 import erpTransfer from "@/assets/images/projects/activate-erp/transfer.jpg";
+import katieJayne from "@/assets/images/projects/katie-jayne.png";
+import katieCatalogue from "@/assets/images/projects/katie-jayne/catalogue.jpg";
+import katieProduct from "@/assets/images/projects/katie-jayne/product.jpg";
+import katieBasket from "@/assets/images/projects/katie-jayne/basket.jpg";
+import iphoneClone from "@/assets/images/projects/iphone-clone.png";
+import iphoneViewer from "@/assets/images/projects/iphone-clone/viewer.jpg";
+import iphoneVariants from "@/assets/images/projects/iphone-clone/variants.jpg";
 
 export type CaseFigure = {
   image: StaticImageData;
@@ -57,6 +64,7 @@ export type CaseStudy = {
   tagline: string;
   meta: { label: string; value: string }[];
   platforms: PlatformId[];
+  assetCredit?: { label: string; href: string; license: string; licenseHref: string };
   hero: { image: StaticImageData; alt: string };
   highlights: CaseFigure[];
   overview: {
@@ -87,7 +95,7 @@ const erpChartsFigure = {
 
 const erpLocalisationFigure = {
   image: erpLocalisation,
-  caption: "One Dashboard label across three languages. The Bahasa Indonesia wording is illustrative.",
+  caption: "The stock label in English (Stock), Chinese (库存) and Bahasa Indonesia (Stok).",
 };
 
 export const caseStudies: CaseStudy[] = [
@@ -116,7 +124,7 @@ export const caseStudies: CaseStudy[] = [
         { label: "The result", headline: "From web to mobile", detail: "The frontend also shipped on iOS and Android." },
       ],
       paragraphs: [
-        "Activate ERP helps warehouse teams count stock, receive goods and record deliveries. I built the frontend from scratch, starting with a web app in Vue 2 and Quasar 1. As the work moved onto the warehouse floor, I migrated it to Vue 3 and Quasar 2 and adapted it for tablets and phones.",
+        "Activate ERP helps warehouse teams count stock, receive goods and record deliveries. I built the frontend from scratch, starting with a web app in Vue 2 and Quasar 1. As the work moved onto the warehouse floor, I migrated the frontend to Vue 3 and Quasar 2, adapted the layouts for tablets and phones, and packaged the mobile app with Apache Cordova.",
         "I kept the workflows in one Vue codebase. Staff could review stock on a desktop, confirm a pick on a phone and attach a delivery photo where the work happened.",
       ],
       figures: [
@@ -143,15 +151,15 @@ export const caseStudies: CaseStudy[] = [
         scope: "Device features",
         title: "The work happened away from a desk",
         detail: "Staff needed to photograph a delivery, capture its location where available and sign in on a phone. Browsers and installed apps expose those capabilities differently.",
-        response: "I integrated camera access and biometric sign-in through Cordova and built a shared Vue mixin for geolocation on web and mobile.",
+        response: "I used Cordova’s camera plugin to let staff preview photos before attaching them to a shipment. On supported phones, the native biometric prompt could trigger the existing ERP sign-in flow. A shared Vue mixin handled geolocation.",
         image: { image: erpDelivery, caption: "Delivery photos can be attached directly to the record." },
       },
       {
         scope: "Language and start-up",
         title: "The interface had to fit more than one language and screen",
         detail: "Warehouse staff worked in different languages. On mobile, the app also needed a predictable handover from the launch animation to the first screen.",
-        response: "I used Vue I18n for English, Mandarin and Bahasa Indonesia and tuned the Lottie splash screen for different aspect ratios and animation timing.",
-        image: { image: erpLocalisation, caption: "The Dashboard label in English, Mandarin and Bahasa Indonesia." },
+        response: "I used Vue I18n to let staff switch between English and Chinese, and tuned the Lottie splash screen for different aspect ratios and animation timing.",
+        image: erpLocalisationFigure,
       },
     ],
     solution: {
@@ -181,15 +189,26 @@ export const caseStudies: CaseStudy[] = [
           ],
         },
         {
-          system: "Camera, biometrics and location",
-          title: "Use device features where they help",
-          detail: "I connected the Cordova camera to photo upload and added biometric sign-in on supported phones. For geolocation, I built a shared Vue mixin that requested the device’s current position through the browser’s Geolocation API on the web and Cordova’s implementation in the app. On Android it checked whether GPS was enabled, and the app could direct staff to its settings when permission was denied.",
-          rationale: "Delivery, picking and stocktake screens could attach latitude and longitude to the relevant ERP request. Sharing the mixin kept permission and settings logic in one place.",
+          system: "Camera and biometrics",
+          title: "Use the phone’s camera and biometric prompt",
+          detail: "For delivery photos, I used Cordova’s camera plugin to capture an image or select one from the photo library. I converted the returned base64 data to a Blob for preview and uploaded the selected photos with the shipment ID in a multipart request. For biometric sign-in, I used Cordova Fingerprint AIO to check device support and show the native face or fingerprint prompt. After verification, the app submitted the standard ERP sign-in form.",
+          rationale: "Staff could review photos before uploading them. Biometric verification plugged into the existing ERP sign-in flow.",
           image: { image: erpDelivery, caption: "The delivery workflow includes a photo upload dialog." },
           flow: [
-            { title: "Vue screen", detail: "Request a photo, sign-in or location", icon: "screen" },
-            { title: "Platform adapter", detail: "Browser API or Cordova plugin", icon: "service" },
-            { title: "Device response", detail: "Return the result to the workflow", icon: "shop" },
+            { title: "Vue screen", detail: "Capture a photo or request biometric sign-in", icon: "screen" },
+            { title: "Cordova plugins", detail: "Return image data or confirm device verification", icon: "shop" },
+            { title: "ERP API", detail: "Attach photos to a shipment or submit sign-in", icon: "service" },
+          ],
+        },
+        {
+          system: "Geolocation",
+          title: "Capture a location when staff perform an action",
+          detail: "I built a shared Vue mixin that called navigator.geolocation.getCurrentPosition through the browser on the web and Cordova’s geolocation plugin in the installed app. On Android, the mixin used Cordova Diagnostic to check whether GPS was enabled before asking for a position. If GPS was off or permission was denied, a prompt could let staff continue without a fresh location or open the app’s settings on mobile.",
+          rationale: "Delivery, goods receiving, picking and stocktake actions could include latitude and longitude in their ERP requests. The shared mixin kept the platform and permission handling in one place.",
+          flow: [
+            { title: "Warehouse action", detail: "Request the current position", icon: "screen" },
+            { title: "Shared Vue mixin", detail: "Use browser or Cordova geolocation and handle permissions", icon: "shop" },
+            { title: "ERP API", detail: "Include available coordinates in the request", icon: "service" },
           ],
         },
         {
@@ -207,13 +226,13 @@ export const caseStudies: CaseStudy[] = [
         {
           system: "Internationalisation",
           title: "Keep language separate from the workflow",
-          detail: "I worked on English, Mandarin and Bahasa Indonesia localisation with Vue I18n. The components used translation keys for interface text, so changing the language reused the same forms and actions.",
-          rationale: "A text change could stay in the translations. The stocktake and delivery logic stayed shared across languages.",
+          detail: "A Quasar boot module registered Vue I18n with English as the default. Components looked up keys in locale-specific message dictionaries. For example, the sales order screen used the same key to display “Stock” in English and “库存” in Chinese. When staff confirmed a language change, the app updated the active locale and rebuilt the Axios client with the matching Accept-Language header.",
+          rationale: "Staff could switch languages on the same screens. Labels came from the message dictionaries, while stocktake and delivery forms kept the same validation and workflow logic.",
           image: erpLocalisationFigure,
           flow: [
-            { title: "Language selection", detail: "English, Mandarin or Bahasa Indonesia", icon: "partner" },
-            { title: "Vue I18n", detail: "Resolve the component’s translation keys", icon: "model" },
-            { title: "Shared Vue screens", detail: "Render labels and actions", icon: "screen" },
+            { title: "Language picker", detail: "Confirm English or Chinese", icon: "partner" },
+            { title: "Vue I18n locale", detail: "Look up labels using shared translation keys", icon: "model" },
+            { title: "Vue screens and Axios", detail: "Update labels and send the locale in API requests", icon: "screen" },
           ],
         },
         {
@@ -253,7 +272,7 @@ export const caseStudies: CaseStudy[] = [
         },
         {
           title: "Shared screens across languages",
-          detail: "Vue I18n let staff use the same forms and actions in English, Mandarin and Bahasa Indonesia.",
+          detail: "Vue I18n let staff use the same forms and actions in English and Chinese. The team added Bahasa Indonesia after I left the project.",
         },
       ],
       learnings: [
@@ -718,6 +737,255 @@ export const caseStudies: CaseStudy[] = [
       ],
       learnings: [
         "Working through outages with the team helped me design for recovery, data growth and resource use from the start. At the shop edge, an overnight sidecar refresh also reduced network traffic by letting the kitchen screen reuse local article data.",
+      ],
+    },
+  },
+  {
+    slug: "katie-jayne",
+    title: "Katie Jayne",
+    tagline: "A glassware storefront and the project where I learned React.",
+    meta: [
+      { label: "My role", value: "Frontend Developer" },
+      { label: "Delivered", value: "Responsive web storefront" },
+      { label: "Published on", value: "Vercel" },
+    ],
+    platforms: ["react", "nextjs", "redux"],
+    hero: { image: katieJayne, alt: "Katie Jayne glassware storefront homepage" },
+    highlights: [
+      { image: katieCatalogue, caption: "The shop brings collection highlights and the product grid into one page." },
+      { image: katieProduct, caption: "The product page includes an image gallery, favourites and quantity controls." },
+      { image: katieBasket, caption: "The shopping bag shows editable quantities alongside the order summary." },
+    ],
+    overview: {
+      cards: [
+        { label: "Catalogue", headline: "One page per product", detail: "Product cards and detail pages read from the same typed catalogue." },
+        { label: "Shopping bag", headline: "Shared shopping state", detail: "Basket and favourite selections stay available as shoppers move between pages." },
+        { label: "Newsletter", headline: "One signup flow", detail: "The popup and footer forms reuse the same Mailchimp integration." },
+      ],
+      paragraphs: [
+        "I chose a glassware storefront for my first React project because it gave me a reason to learn how components, routes and state work together. I built it with Next.js and TypeScript.",
+        "I’m proud of taking it from my first React components to a live site. The decisions that taught me most came up in ordinary interactions, like keeping a selected product image local to the page while making the basket available in the header, shopping bag and order summary.",
+      ],
+    },
+    problems: [
+      {
+        scope: "Catalogue and routing",
+        title: "Each product needed its own page",
+        detail: "The shop grid and product detail screens needed the same product codes, prices and imagery.",
+        response: "I defined one typed catalogue and used each product code as a Next.js route parameter. The same product detail component looked up the right record and rendered its gallery and details.",
+        image: { image: katieCatalogue, caption: "Catalogue cards lead to a detail page for each product code." },
+      },
+      {
+        scope: "Basket and favourites",
+        title: "Shopping choices had to survive navigation",
+        detail: "Customers could add items from a product page, check the basket from the header and review the same items on the shopping bag page.",
+        response: "I put the basket and favourites in Redux Toolkit slices and persisted them to localStorage. Components could read the same state and dispatch add, update or remove actions.",
+        image: { image: katieBasket, caption: "The bag lists the saved items and calculates the current subtotal." },
+      },
+      {
+        scope: "Responsive product detail",
+        title: "The gallery needed to work with a mouse and on a phone",
+        detail: "Larger screens gave shoppers room to look closely at the glassware. On smaller screens, the selected photo and purchase controls needed to fit without the desktop layout.",
+        response: "I used Tailwind breakpoints to change the gallery layout and kept the selected thumbnail in React state. The desktop zoom followed the pointer within the image.",
+        image: { image: katieProduct, caption: "Thumbnails, image detail and purchase controls share the product page." },
+      },
+      {
+        scope: "Newsletter signup",
+        title: "Signup feedback had to follow the request",
+        detail: "Both the newsletter popup and the footer form needed to tell visitors whether their email was being submitted, accepted or rejected.",
+        response: "I shared a React hook between the forms and sent their requests through a Next.js API endpoint that forwarded them to Mailchimp.",
+      },
+    ],
+    solution: {
+      intro: "I organised the storefront around typed product data and reusable React components. Local state handled individual interactions, such as choosing an image or quantity. Redux Toolkit held the shopping state that needed to travel across pages.",
+      steps: [
+        {
+          system: "Catalogue and product routes",
+          title: "Use one catalogue for browsing and product detail",
+          detail: "I kept product codes, prices, thumbnails and details in a typed TypeScript catalogue. The shop rendered a responsive grid from that data and linked each product code to a dynamic Next.js App Router page. The detail component read the route parameter and used it to find the matching product. Filter and sort controls had their own Redux state, and the product grid displayed the local catalogue.",
+          rationale: "Adding another product meant adding a catalogue record. The grid and detail screen reused the same components.",
+          image: { image: katieCatalogue, caption: "The catalogue displays product cards from the local TypeScript data." },
+          flow: [
+            { title: "TypeScript catalogue", detail: "Product codes, prices and images", icon: "database" },
+            { title: "Next.js product route", detail: "Read the code from the URL", icon: "service" },
+            { title: "React product page", detail: "Render the matching catalogue record", icon: "screen" },
+          ],
+        },
+        {
+          system: "Product gallery and quantity",
+          title: "Keep product interactions local to the page",
+          detail: "I stored the selected image in component state and used a React reducer for increment, decrement and quantity restoration. The displayed price updated from unit price and quantity. For desktop zoom, I turned the pointer’s position inside the image into percentage coordinates and used them to pan the enlarged image. Tailwind breakpoints switched the layout on phones.",
+          rationale: "Image selection, zoom and quantity could change independently while the purchase controls stayed close to the product.",
+          image: { image: katieProduct, caption: "The same product record supplies the gallery, price and cart controls." },
+          flow: [
+            { title: "Product detail", detail: "Choose an image or change quantity", icon: "screen" },
+            { title: "Component state and reducer", detail: "Track the active image and quantity", icon: "model" },
+            { title: "Add to cart", detail: "Send the chosen quantity to the shared basket", icon: "service" },
+          ],
+        },
+        {
+          system: "Basket and favourites",
+          title: "Share shopping choices across pages",
+          detail: "I mounted a Redux provider in the root layout and used Redux Toolkit slices for the basket and favourites. Basket actions upserted items by product ID, and localStorage let the browser restore the selections after a reload. I derived the order subtotal with a selector that summed each line’s price multiplied by quantity. The header, basket and order summary all read from the store.",
+          rationale: "A quantity change in the shopping bag updated the subtotal from the same state the rest of the storefront used.",
+          image: { image: katieBasket, caption: "Both the shopping bag and the order summary reflect the current quantities." },
+          flow: [
+            { title: "Product controls", detail: "Dispatch basket or favourite actions", icon: "screen" },
+            { title: "Redux Toolkit", detail: "Update shared state and persist it in the browser", icon: "database" },
+            { title: "Shopping bag", detail: "Read quantities and calculate the subtotal", icon: "model" },
+          ],
+        },
+        {
+          system: "Mailchimp signup",
+          title: "Reuse the same subscription flow in two places",
+          detail: "I wrote a React hook that submitted the popup and footer forms to a Next.js API endpoint and exposed sending, success and error states. The endpoint converted the request to form-encoded data for Mailchimp and returned a response the hook could display.",
+          rationale: "The popup and footer could share submission logic while keeping their own layout.",
+          flow: [
+            { title: "Popup or footer form", detail: "Collect the email address", icon: "screen" },
+            { title: "React hook", detail: "Submit the request and track its state", icon: "model" },
+            { title: "Next.js API endpoint", detail: "Forward the signup to Mailchimp", icon: "service" },
+          ],
+        },
+        {
+          system: "Component testing",
+          title: "Test what happens when shoppers use a control",
+          detail: "I wrote Jest and React Testing Library tests for the checkbox, favourite and add-to-cart components. The tests rendered the controls, simulated clicks and checked the results, including the accessible checked state, the Redux actions and the callback that opens the shopping bag.",
+          rationale: "Testing the interaction gave me a way to check the behaviour when I refactored a component.",
+          flow: [
+            { title: "Render the control", detail: "Provide props or a test Redux store", icon: "screen" },
+            { title: "Simulate a click", detail: "Exercise the shopper’s interaction", icon: "partner" },
+            { title: "Check the result", detail: "Assert UI state, dispatched actions or callbacks", icon: "model" },
+          ],
+        },
+      ],
+    },
+    outcome: {
+      summary: "The published storefront takes shoppers from the catalogue to product detail and a shopping bag with an order summary. The newsletter signup runs through a separate API endpoint.",
+      results: [
+        { title: "One catalogue for the whole shop", detail: "The product grid and dynamic detail routes read from the same typed product data." },
+        { title: "A basket that survives a reload", detail: "The store restores saved items in the browser and derives the subtotal from their current quantities." },
+        { title: "Tests for key shopping controls", detail: "Jest and React Testing Library cover checkboxes, favourites and add-to-cart behaviour." },
+      ],
+      learnings: [
+        "I learned to decide where state belonged by asking which parts of the site needed it. A thumbnail selection belonged on the product page. The basket and favourites needed to stay available as shoppers moved around the site.",
+      ],
+    },
+  },
+  {
+    slug: "iphone-clone",
+    title: "iPhone Clone",
+    tagline: "A product-page study in interactive 3D and scroll-driven motion.",
+    meta: [
+      { label: "My role", value: "Frontend Developer" },
+      { label: "Project", value: "Independent learning project" },
+      { label: "Delivered", value: "Interactive web prototype" },
+    ],
+    platforms: ["reactMotion", "three"],
+    assetCredit: {
+      label: "iPhone 16 Pro Max GLB model by MajdyModels",
+      href: "https://sketchfab.com/3d-models/iphone-16-pro-max-41a071ae12794b668502f58d1e0fd1a3",
+      license: "CC BY 4.0",
+      licenseHref: "https://creativecommons.org/licenses/by/4.0/",
+    },
+    hero: { image: iphoneClone, alt: "Preview of the iPhone product-page study" },
+    highlights: [
+      { image: iphoneViewer, caption: "The 3D viewer places the model, finish options and size selector in one scene." },
+      { image: iphoneVariants, caption: "The same model appears in a darker finish and the larger size view." },
+    ],
+    overview: {
+      cards: [
+        { label: "The challenge", headline: "A phone you can inspect", detail: "I wanted visitors to rotate the handset and switch sizes and finishes in the page." },
+        { label: "The approach", headline: "One model, two views", detail: "A shared WebGL canvas renders two scaled views of the same GLB asset." },
+        { label: "The focus", headline: "Motion with a purpose", detail: "Scroll, user input and video playback each drive the moments they control." },
+      ],
+      paragraphs: [
+        "I used Apple’s iPhone product page as a reference for a self-directed frontend project. I wanted to understand what made the experience feel polished, especially how it moves from an editorial introduction to a phone you can inspect yourself. This was where I learned to work with 3D models, lighting and materials in the browser.",
+        "I was proud of how close I got to the pacing and feel of the reference. Getting there meant experimenting with camera placement, how metallic finishes catch the light, and when a sequence should follow the scroll position or the video’s own clock.",
+      ],
+    },
+    problems: [
+      {
+        scope: "3D presentation",
+        title: "The phone needed to read clearly from different angles",
+        detail: "A static product image already has its lighting baked in. An interactive model has to show the shape and finish as the viewer turns it.",
+        response: "I brought a credited GLB model into React Three Fiber and built a scene around it. I used environment lights to shape reflections and spotlights to bring out the body and camera area.",
+        image: { image: iphoneViewer, caption: "Lighting and camera placement give the model a consistent starting view." },
+      },
+      {
+        scope: "Size and finish controls",
+        title: "Changing variants had to feel like part of the viewer",
+        detail: "Visitors could rotate the phone, then switch to another size or finish. Each control needed to work with the live scene.",
+        response: "I rendered two scales of the same model in a shared canvas. React state selected the finish, and a GSAP timeline coordinated the size transition with the 3D group’s rotation.",
+        image: { image: iphoneVariants, caption: "The size and finish controls update the viewer around the same model geometry." },
+      },
+      {
+        scope: "Scroll and media",
+        title: "Scrolling and playback needed different timing",
+        detail: "The camera feature follows the reader’s scroll, while the highlight carousel has to stay in sync with the clip that is playing.",
+        response: "I used ScrollTrigger to drive the pinned camera sequence. For the carousel, I used video events to advance slides and read playback time to update the progress indicator.",
+      },
+    ],
+    solution: {
+      intro: "I kept the page sections and controls in React, rendered the phone in Three.js through React Three Fiber, and used GSAP to coordinate the DOM, the 3D scene and video playback.",
+      steps: [
+        {
+          system: "3D model and lighting",
+          title: "Turn a GLB asset into an interactive scene",
+          detail: "I started with MajdyModels’ iPhone 16 Pro Max GLB. The gltfjsx-generated component exposed the model’s meshes and materials, and Drei’s useGLTF loader supplied them to the React Three Fiber scene. I set up a perspective camera, environment reflections using Drei Lightformers, and spotlights around the model. React Suspense displayed a loading indicator while the model was loading.",
+          rationale: "I could work on the camera and lighting in the viewer while keeping the model’s geometry and materials available as separate parts.",
+          image: { image: iphoneViewer, caption: "The viewer renders the imported model with scene lighting and rotation controls." },
+          flow: [
+            { title: "GLB asset", detail: "Load the model’s meshes and materials", icon: "database" },
+            { title: "React Three Fiber scene", detail: "Set camera, environment and lighting", icon: "model" },
+            { title: "WebGL viewer", detail: "Render the lit model and handle rotation", icon: "screen" },
+          ],
+        },
+        {
+          system: "Finish and size transitions",
+          title: "Update the materials and move between model views",
+          detail: "I configured two Drei views inside one canvas and gave each view its own camera controls and model scale. OrbitControls let visitors rotate the phone while keeping the framing fixed. Finish selection changed the colour of selected Three.js materials on the existing geometry. For size changes, GSAP moved the view containers in parallel and tweened the outgoing model group’s Y rotation using the angle recorded by OrbitControls.",
+          rationale: "Both sizes and multiple finishes could reuse one asset while giving the visitor direct control of how they inspected it.",
+          image: { image: iphoneVariants, caption: "The larger view with the black finish selected." },
+          flow: [
+            { title: "Finish or size input", detail: "Update the selected variant in React", icon: "partner" },
+            { title: "Materials and timeline", detail: "Recolour meshes or animate the two views", icon: "model" },
+            { title: "Shared canvas", detail: "Show the chosen size and finish", icon: "screen" },
+          ],
+        },
+        {
+          system: "Scroll-driven motion",
+          title: "Pin the camera sequence and tie it to scroll",
+          detail: "I built a GSAP timeline with ScrollTrigger to pin the camera section while scroll progress drove the animation. The overlay and headline fade together, the close-up pulls back to reveal the phone frame, and the supporting content moves into view. I scoped the timeline with a GSAP context and reverted it when the React component unmounted.",
+          rationale: "One timeline kept the fade, scale and text reveal in sequence, and scrubbing let visitors control the pace of the transition.",
+          flow: [
+            { title: "Scroll position", detail: "Enter and pin the camera section", icon: "partner" },
+            { title: "ScrollTrigger timeline", detail: "Fade the overlay and scale back the frame", icon: "clock" },
+            { title: "Feature content", detail: "Reveal the supporting information", icon: "screen" },
+          ],
+        },
+        {
+          system: "Video carousel",
+          title: "Let playback drive the carousel",
+          detail: "React state tracked the active clip and its play, pause and replay states. I kept refs to the video elements and progress indicators. An ended event advanced to the next clip, and GSAP moved the slide and faded its caption. A GSAP ticker read the active video’s currentTime against the configured clip duration to update the progress bar.",
+          rationale: "Using the video’s playback position let the indicator reflect where the clip actually was, including after a pause.",
+          flow: [
+            { title: "Video element", detail: "Provide playback time and ended events", icon: "stream" },
+            { title: "React state and GSAP", detail: "Select the active clip and animate the transition", icon: "model" },
+            { title: "Carousel controls", detail: "Show progress, pause or replay", icon: "screen" },
+          ],
+        },
+      ],
+    },
+    outcome: {
+      summary: "I built a browser prototype with a rotatable phone, two size views, selectable finishes and a sequence of scroll and video interactions. It gave me hands-on practice making a 3D scene feel like part of a React page.",
+      results: [
+        { title: "Live inspection of the handset", detail: "Visitors can rotate the phone and change its size or finish in the WebGL viewer." },
+        { title: "Scroll-controlled storytelling", detail: "The camera sequence ties a pinned zoom and text reveal to the reader’s position." },
+        { title: "Playback-aware progress", detail: "The carousel advances when a clip ends and shows progress from the video’s current time." },
+      ],
+      learnings: [
+        "I taught myself how to stage motion by breaking each sequence into distinct moments and adjusting where it started, how long it held and what it revealed next.",
+        "Working with a real model taught me how camera framing, reflections and material choices affect what a visitor can see as they rotate an object.",
       ],
     },
   },

@@ -1,4 +1,12 @@
 const highlightedTerms = [
+  "Redux Toolkit",
+  "React Testing Library",
+  "localStorage",
+  "Mailchimp",
+  "React Three Fiber",
+  "ScrollTrigger",
+  "OrbitControls",
+  "GSAP",
   "one Vue codebase",
   "Vue 3 and Quasar 2",
   "Vue computed values",

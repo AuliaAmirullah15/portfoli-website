@@ -15,6 +15,7 @@ import { KmsScreenComparison } from "@/components/case-study/kms-screen-comparis
 import { KmsMigrationWalkthrough } from "@/components/case-study/kms-rollout-walkthrough";
 import { ScrollFocus } from "@/components/case-study/scroll-focus";
 import type { CaseStudy } from "@/lib/case-studies";
+import { projects } from "@/lib/projects";
 
 const muted = "text-neutral-500 dark:text-neutral-400";
 const body = "text-neutral-700 dark:text-neutral-300";
@@ -351,11 +352,20 @@ export function Problems({ study }: { study: CaseStudy }) {
 }
 
 export function Solution({ study }: { study: CaseStudy }) {
-  const website = study.slug === "greggs-website";
+  const liveLinkLabel = {
+    "greggs-website": "Visit the live Greggs website",
+    "katie-jayne": "Visit the live Katie Jayne storefront",
+    "iphone-clone": "Open the iPhone project",
+  }[study.slug];
+  const liveWebsite = liveLinkLabel
+    ? projects.find((project) => project.id === study.slug)?.url
+    : undefined;
   const heading = {
     "greggs-website": "How content and customer journeys fit together",
     "greggs-kiosk": "From kiosk checkout to the kitchen",
     "activate-erp": "How one frontend worked across devices",
+    "katie-jayne": "How the storefront fits together",
+    "iphone-clone": "How 3D, scroll and video work together",
   }[study.slug] ?? "How an order moves through the system";
   return (
     <Section number="03" title="Solution">
@@ -371,9 +381,9 @@ export function Solution({ study }: { study: CaseStudy }) {
       <Reveal className={wideColumns}>
         <div className="space-y-4">
           <SolutionWalkthrough study={study} />
-          {website ? (
-            <a href="https://www.greggs.co.uk/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium transition-colors hover:border-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground dark:border-neutral-700">
-              Visit the live Greggs website <ArrowUpRightIcon />
+          {liveWebsite ? (
+            <a href={liveWebsite} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium transition-colors hover:border-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground dark:border-neutral-700">
+              {liveLinkLabel} <ArrowUpRightIcon />
             </a>
           ) : study.slug === "kitchen-management-system" && (
           <section aria-labelledby="delivery-simulations-title" className="border-t border-neutral-200 pt-6 dark:border-neutral-800">
@@ -402,6 +412,13 @@ export function Solution({ study }: { study: CaseStudy }) {
               </Link>
             </div>
           </section>
+          )}
+          {study.assetCredit && (
+            <p className={`text-xs ${muted}`}>
+              <a href={study.assetCredit.href} className="underline underline-offset-2">{study.assetCredit.label}</a>
+              {" · "}
+              <a href={study.assetCredit.licenseHref} className="underline underline-offset-2">{study.assetCredit.license}</a>
+            </p>
           )}
         </div>
       </Reveal>

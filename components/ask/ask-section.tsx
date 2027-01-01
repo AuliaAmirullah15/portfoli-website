@@ -3,7 +3,7 @@
 import { Reveal } from "@/components/reveal";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import profilePhoto from "@/assets/images/profile.jpeg";
 import { GmtClock } from "@/components/gmt-clock";
 import { contentColumns, PageGrid } from "@/components/page-grid";
@@ -115,31 +115,8 @@ function TypingBubble() {
 }
 
 export function AskSection() {
-  const [started, setStarted] = useState(false);
-  const [greetingCount, setGreetingCount] = useState(0);
   const [asked, setAsked] = useState<Faq[]>([]);
   const [replyStage, setReplyStage] = useState<ReplyStage>("idle");
-  const windowRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = windowRef.current;
-    if (!el || started) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        setStarted(true);
-      },
-      { rootMargin: "0px 0px -22% 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [started]);
-
-  useEffect(() => {
-    if (!started || greetingCount === greeting.length) return;
-    return scheduleChatStep(() => setGreetingCount(greetingCount + 1), greetingCount === 0 ? 800 : 900);
-  }, [started, greetingCount]);
 
   useEffect(() => {
     // A return to the homepage resumes the current step from its preserved state.
@@ -151,11 +128,10 @@ export function AskSection() {
     if (replyStage === "farewell") return scheduleChatStep(() => setReplyStage("done"), 900);
   }, [asked.length, replyStage]);
 
-  const ready = greetingCount === greeting.length;
   const awaitingReply = replyStage === "waiting" || replyStage === "typing";
-  const typing = (started && !ready) || replyStage === "typing" || replyStage === "farewell";
+  const typing = replyStage === "typing" || replyStage === "farewell";
   const remaining = faqs.filter((faq) => !asked.some((entry) => entry.id === faq.id));
-  const messages: Message[] = greeting.slice(0, greetingCount);
+  const messages = [...greeting];
   asked.forEach((faq, index) => {
     messages.push({ id: `question-${faq.id}`, from: "you", text: faq.question });
     if (!awaitingReply || index < asked.length - 1) {
@@ -165,7 +141,7 @@ export function AskSection() {
   if (replyStage === "done") messages.push(farewell);
 
   const ask = (faq: Faq) => {
-    if (!ready || replyStage !== "idle" || asked.some((entry) => entry.id === faq.id)) return;
+    if (replyStage !== "idle" || asked.some((entry) => entry.id === faq.id)) return;
     setAsked([...asked, faq]);
     setReplyStage("waiting");
   };
@@ -184,7 +160,6 @@ export function AskSection() {
           </Reveal>
 
           <div
-            ref={windowRef}
             className={`flex w-[min(520px,100%)] flex-col overflow-hidden rounded-3xl border bg-background text-left shadow-[0_24px_60px_-30px_rgb(0_0_0/0.3)] ${line}`}
           >
             <div
@@ -211,7 +186,7 @@ export function AskSection() {
               {typing && <TypingBubble />}
             </div>
 
-            {ready && replyStage === "idle" && remaining.length > 0 && (
+            {replyStage === "idle" && remaining.length > 0 && (
               <div
                 role="group"
                 aria-label={`Ask ${profile.name.split(" ")[0]}`}

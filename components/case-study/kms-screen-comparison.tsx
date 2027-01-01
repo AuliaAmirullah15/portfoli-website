@@ -43,7 +43,10 @@ const till = {
   ),
 };
 
-const shopChannels = ["POS till", "Kiosk", "Drive-through", "Click & Collect"];
+const orderChannelGroups = [
+  { id: "kms-in-store-orders", label: "In-store orders", channels: ["POS till", "Kiosk", "Drive-through"] },
+  { id: "kms-cloud-orders", label: "Cloud orders", channels: ["Click & Collect", "Uber Eats", "Just Eat", "Deliveroo"] },
+];
 
 export function KmsScreenComparison({ hero }: { hero: CaseStudy["hero"] }) {
   return (
@@ -82,15 +85,18 @@ export function KmsScreenComparison({ hero }: { hero: CaseStudy["hero"] }) {
         <div className="overflow-hidden rounded-xl border border-neutral-700 bg-neutral-950 text-white">
           <div className="px-3 py-3 sm:px-5">
             <p id="kms-board-label" className="text-base font-semibold">All orders on one KMS screen</p>
-            <ul aria-label="Shop and collection orders" className="mt-2.5 flex flex-wrap justify-center gap-1.5">
-              {shopChannels.map((channel) => (
-                <li key={channel} className="rounded-full bg-neutral-800 px-2.5 py-1 text-xs font-medium text-neutral-100">{channel}</li>
+            <div className="mt-3 space-y-2.5">
+              {orderChannelGroups.map(({ id, label, channels }) => (
+                <div key={id}>
+                  <p id={id} className="text-xs font-semibold text-neutral-300">{label}</p>
+                  <ul aria-labelledby={id} className="mt-1 flex flex-wrap justify-center gap-1.5">
+                    {channels.map((channel) => (
+                      <li key={channel} className="rounded-full bg-neutral-800 px-2.5 py-1 text-xs font-medium text-neutral-100">{channel}</li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
-            <p className="mt-2 text-xs leading-relaxed text-neutral-300">
-              <strong className="font-semibold text-neutral-100">Cloud delivery</strong>
-              {" · Uber Eats, Just Eat and Deliveroo"}
-            </p>
+            </div>
           </div>
           <Image
             src={hero.image}

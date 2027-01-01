@@ -19,27 +19,14 @@ const muted = "text-neutral-500 dark:text-neutral-400";
 
 export function CaseStudyView({ study }: { study: CaseStudy }) {
   const showMigration = study.slug === "kitchen-management-system";
-  const pairedGallery = study.slug === "greggs-kiosk" || study.slug === "greggs-website";
-  const slides = pairedGallery
-    ? [
-        { images: [{ image: study.hero.image, alt: study.hero.alt }], alt: study.hero.alt, text: study.tagline },
-        ...Array.from({ length: Math.ceil(study.highlights.length / 2) }, (_, index) => {
-          const figures = study.highlights.slice(index * 2, index * 2 + 2);
-          return {
-            images: figures.map((figure) => ({ image: figure.image, alt: figure.caption })),
-            alt: figures.map((figure) => figure.caption).join(" and "),
-            text: figures.map((figure) => figure.caption).join(" "),
-          };
-        }),
-      ]
-    : [
-        { images: [{ image: study.hero.image, alt: study.hero.alt }], alt: study.hero.alt, text: study.tagline },
-        ...study.highlights.map((figure) => ({
-          images: [{ image: figure.image, alt: figure.caption }],
-          alt: figure.caption,
-          text: figure.caption,
-        })),
-      ];
+  const slides = [
+    { title: "Overview", images: [study.hero], text: study.tagline },
+    ...study.highlights.map(({ title, figures }) => ({
+      title,
+      images: figures.map(({ image, caption }) => ({ image, alt: caption })),
+      text: figures.map(({ caption }) => caption).join(" "),
+    })),
+  ];
 
   return (
     <main id="main-content" className="pb-24">

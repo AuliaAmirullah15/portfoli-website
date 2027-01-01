@@ -66,7 +66,7 @@ export type CaseStudy = {
   platforms: PlatformId[];
   assetCredit?: { label: string; href: string; license: string; licenseHref: string };
   hero: { image: StaticImageData; alt: string };
-  highlights: CaseFigure[];
+  highlights: { title: string; figures: CaseFigure[] }[];
   overview: {
     paragraphs: string[];
     cards?: { label: string; headline: string; detail: string }[];
@@ -111,11 +111,11 @@ export const caseStudies: CaseStudy[] = [
     platforms: ["vueErp", "quasar", "cordova"],
     hero: { image: activateErp, alt: "Activate ERP warehouse application" },
     highlights: [
-      { image: erpInventory, caption: "The inventory view gives staff room to review several items on a larger screen." },
-      { image: erpPicking, caption: "On a phone, the picking screen keeps the requested quantity and confirmation within reach." },
-      { image: erpReceiving, caption: "Goods receiving gives warehouse staff a list of deliveries to work through." },
-      { image: erpDelivery, caption: "Staff can attach a photo to a delivery record from the mobile app." },
-      { image: erpTransfer, caption: "Transfer details show item information and quantities together." },
+      { title: "Inventory", figures: [{ image: erpInventory, caption: "The inventory view gives staff room to review several items on a larger screen." }] },
+      { title: "Picking", figures: [{ image: erpPicking, caption: "On a phone, the picking screen keeps the requested quantity and confirmation within reach." }] },
+      { title: "Receiving", figures: [{ image: erpReceiving, caption: "Goods receiving gives warehouse staff a list of deliveries to work through." }] },
+      { title: "Delivery", figures: [{ image: erpDelivery, caption: "Staff can attach a photo to a delivery record from the mobile app." }] },
+      { title: "Transfers", figures: [{ image: erpTransfer, caption: "Transfer details show item information and quantities together." }] },
     ],
     overview: {
       cards: [
@@ -293,12 +293,27 @@ export const caseStudies: CaseStudy[] = [
     platforms: ["vue", "nuxt", "dotnet", "storyblok", "cypress", "azureDevOps"],
     hero: { image: greggsWebsite, alt: "Greggs website homepage" },
     highlights: [
-      { image: websiteBanner, caption: "The brand team builds homepage campaigns from Storyblok content blocks." },
-      { image: websiteClickCollect, caption: "Click & Collect lets customers order online for shop collection." },
-      { image: websiteAllergens, caption: "Customers can browse allergen and nutrition information." },
-      { image: websiteGiftCards, caption: "The digital gift card journey was refined for clarity." },
-      { image: websiteNews, caption: "News pagination restores your place when you return from an article." },
-      { image: websiteHelp, caption: "A tooltip draws attention to the Gold Gift Card when it becomes available." },
+      {
+        title: "Campaigns & orders",
+        figures: [
+          { image: websiteBanner, caption: "The brand team builds homepage campaigns from Storyblok content blocks." },
+          { image: websiteClickCollect, caption: "Click & Collect lets customers order online for shop collection." },
+        ],
+      },
+      {
+        title: "Allergens & gifts",
+        figures: [
+          { image: websiteAllergens, caption: "Customers can browse allergen and nutrition information." },
+          { image: websiteGiftCards, caption: "The digital gift card journey was refined for clarity." },
+        ],
+      },
+      {
+        title: "News & tips",
+        figures: [
+          { image: websiteNews, caption: "News pagination restores your place when you return from an article." },
+          { image: websiteHelp, caption: "A tooltip draws attention to the Gold Gift Card when it becomes available." },
+        ],
+      },
     ],
     overview: {
       cards: [
@@ -441,12 +456,27 @@ export const caseStudies: CaseStudy[] = [
       alt: "Greggs self-service kiosk in a shop",
     },
     highlights: [
-      { image: kioskSplash, caption: "The attract screen invites customers to start an order." },
-      { image: kioskAccessibleMenu, caption: "Accessibility mode brings controls within reach." },
-      { image: kioskCustomisation, caption: "Customers customise items and build meal deals." },
-      { image: kioskNutrition, caption: "Customers can check allergen and nutrition details." },
-      { image: kioskBasket, caption: "The basket keeps items and the running total clear." },
-      { image: kioskOrderNumber, caption: "The order number gives customers a clear collection handoff." },
+      {
+        title: "Welcome & access",
+        figures: [
+          { image: kioskSplash, caption: "The attract screen invites customers to start an order." },
+          { image: kioskAccessibleMenu, caption: "Accessibility mode brings controls within reach." },
+        ],
+      },
+      {
+        title: "Menu & choices",
+        figures: [
+          { image: kioskCustomisation, caption: "Customers customise items and build meal deals." },
+          { image: kioskNutrition, caption: "Customers can check allergen and nutrition details." },
+        ],
+      },
+      {
+        title: "Basket & pickup",
+        figures: [
+          { image: kioskBasket, caption: "The basket keeps items and the running total clear." },
+          { image: kioskOrderNumber, caption: "The order number gives customers a clear collection handoff." },
+        ],
+      },
     ],
     overview: {
       paragraphs: [
@@ -575,26 +605,16 @@ export const caseStudies: CaseStudy[] = [
     },
     highlights: [
       {
-        image: ordersPreparing,
-        caption:
-          "Orders from Click + Collect and delivery partners, grouped by what the kitchen needs to prepare next.",
+        title: "Preparing",
+        figures: [{
+          image: ordersPreparing,
+          caption: "Orders from Click + Collect and delivery partners, grouped by what the kitchen needs to prepare next.",
+        }],
       },
-      {
-        image: readyToCollect,
-        caption: "Ready orders stay visible for the customer or delivery driver.",
-      },
-      {
-        image: completedOrders,
-        caption: "Completed orders from the different channels in one place.",
-      },
-      {
-        image: menuManagement,
-        caption: "Staff can manage item availability from the same system.",
-      },
-      {
-        image: emptyState,
-        caption: "A clear empty state makes it obvious when no orders are waiting.",
-      },
+      { title: "Ready", figures: [{ image: readyToCollect, caption: "Ready orders stay visible for the customer or delivery driver." }] },
+      { title: "Completed", figures: [{ image: completedOrders, caption: "Completed orders from the different channels in one place." }] },
+      { title: "Availability", figures: [{ image: menuManagement, caption: "Staff can manage item availability from the same system." }] },
+      { title: "Empty state", figures: [{ image: emptyState, caption: "A clear empty state makes it obvious when no orders are waiting." }] },
     ],
     overview: {
       paragraphs: [
@@ -752,9 +772,9 @@ export const caseStudies: CaseStudy[] = [
     platforms: ["react", "nextjs", "redux"],
     hero: { image: katieJayne, alt: "Katie Jayne glassware storefront homepage" },
     highlights: [
-      { image: katieCatalogue, caption: "The shop brings collection highlights and the product grid into one page." },
-      { image: katieProduct, caption: "The product page includes an image gallery, favourites and quantity controls." },
-      { image: katieBasket, caption: "The shopping bag shows editable quantities alongside the order summary." },
+      { title: "Catalogue", figures: [{ image: katieCatalogue, caption: "The shop brings collection highlights and the product grid into one page." }] },
+      { title: "Product detail", figures: [{ image: katieProduct, caption: "The product page includes an image gallery, favourites and quantity controls." }] },
+      { title: "Shopping bag", figures: [{ image: katieBasket, caption: "The shopping bag shows editable quantities alongside the order summary." }] },
     ],
     overview: {
       cards: [
@@ -889,8 +909,8 @@ export const caseStudies: CaseStudy[] = [
     },
     hero: { image: iphoneClone, alt: "Preview of the iPhone product-page study" },
     highlights: [
-      { image: iphoneViewer, caption: "The 3D viewer places the model, finish options and size selector in one scene." },
-      { image: iphoneVariants, caption: "The same model appears in a darker finish and the larger size view." },
+      { title: "3D viewer", figures: [{ image: iphoneViewer, caption: "The 3D viewer places the model, finish options and size selector in one scene." }] },
+      { title: "Size & finish", figures: [{ image: iphoneVariants, caption: "The same model appears in a darker finish and the larger size view." }] },
     ],
     overview: {
       cards: [

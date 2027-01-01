@@ -98,12 +98,12 @@ ROWS.forEach((y, i) => {
   el('line', { x1: 302, y1: y + 24, x2: 335, y2: y + 24, stroke: '#00263e', 'stroke-width': 2 }, boxes);
   database('db' + i, 260, y + 26);
 });
-const dbNote = ['worker sends', 'from outbox'].map((line, n) => words(boxes, 280, 620 + n * 20, line, 15, 'fill:#56687a'));
+const dbNote = ['outbox used when', 'a NATS publish fails'].map((line, n) => words(boxes, 280, 620 + n * 20, line, 15, 'fill:#56687a'));
 box('c2s', 795, 340, 290, 84, 'Cloud to Shop', 'stream, one subject per shop', '#dcebc8');
 box('s2c', 795, 490, 290, 84, 'Shop to Cloud', 'stream: ready, complete', '#ffe8b0');
 box('cred', 795, 680, 290, 80, 'Credential Service', 'HMAC in, JWT + nkey out', '#e6ddf7');
 box('bus', 440, 720, 230, 62, 'Azure Service Bus', 'up to 10 deliveries');
-box('reports', 440, 850, 270, 90, 'Reports and tracking', 'sales, enrichment, metrics', '#fff4d1');
+box('reports', 440, 850, 270, 90, 'Finance reporting', 'existing reporting feed', '#fff4d1');
 box('dlq', 700, 850, 210, 90, 'Dead-letter queue', 'empty', '#fbe3df');
 box('kv', 1220, 180, 240, 60, 'Delivery orders KV', 'kept 3 days', '#fff4d1');
 box('kvStore', 1220, 250, 240, 60, 'In-store orders KV', 'order numbers too', '#fff4d1');
@@ -434,8 +434,7 @@ function draw() {
     text.style.fill = cut ? RED : ink(colour);
     text.textContent = cut ? (reconnecting ? 'reconnecting…' : 'link cut') : label;
   });
-  // Every order goes through the outbox; while cloud NATS is down it waits there.
-  (down.nats ? ['retrying with', 'jitter backoff'] : ['worker sends', 'from outbox']).forEach((line, n) => {
+  (down.nats ? ['retrying with', 'jitter backoff'] : ['outbox used when', 'a NATS publish fails']).forEach((line, n) => {
     dbNote[n].textContent = line;
     dbNote[n].style.fill = down.nats ? RED : '#56687a';
   });
@@ -549,14 +548,14 @@ function label(id, name) {
 const STEPS = [
   { say: 'Each side first signs in: HMAC is checked, and a token opens a TLS connection.', lit: ['cred'], words: ['HMAC'], paths: [PATHS.authCloud(), PATHS.authShop()], dot: ['key', PURPLE] },
   { say: 'A customer orders on Uber Eats.', lit: ['partner0', 'service0'], paths: [PATHS.in(0)] },
-  { say: 'The service saves it in one Greggs order model, with an outbox entry.', lit: ['service0', 'db0'], paths: [[[335, 204], [302, 204]]] },
-  { say: 'It is published to cloud NATS, on the subject for this shop.', lit: ['service0', 'c2s'], paths: [PATHS.publish(0)] },
+  { say: 'The service saves the order in the shared Greggs order model.', lit: ['service0', 'db0'], paths: [[[335, 204], [302, 204]]] },
+  { say: 'The service publishes directly to cloud NATS on the subject for this shop.', lit: ['service0', 'c2s'], paths: [PATHS.publish(0)] },
   { say: 'The shop pulls its own orders over a TLS leaf link.', lit: ['c2s', 'copy'], words: ['TLS leaf link'], paths: [PATHS.leaf()] },
   { say: 'KMS Trading saves it to the delivery orders bucket.', lit: ['copy', 'delivery', 'kv'], paths: [PATHS.toKms(), PATHS.toKv()] },
   { say: 'Then the kitchen screen gets it over the WebSocket.', lit: ['delivery', 'ui'], words: ['one WebSocket'], paths: [PATHS.toUi()], ticket: true },
   { say: 'Ready and complete updates enter the shop buffer, then pass over TLS to cloud NATS.', lit: ['ui', 'delivery', 'local', 's2c'], words: ['shop buffer → cloud over TLS'], paths: [PATHS.cooked(), PATHS.buffer(), PATHS.forward()], colour: AMBER, ticket: true },
   { say: 'The cloud partner service pulls the update and tells the partner.', lit: ['s2c', 'service0', 'partner0'], paths: [PATHS.home(0), PATHS.told(0)], colour: AMBER },
-  { say: 'Reporting and tracking hear about it through Service Bus.', lit: ['service3', 'bus', 'reports'], paths: [PATHS.toBus(), PATHS.toReports()], colour: AMBER },
+  { say: 'Finance reporting uses its own Azure Service Bus feed.', lit: ['service3', 'bus', 'reports'], paths: [PATHS.toBus(), PATHS.toReports()], colour: AMBER },
   { say: 'In-store orders never leave the shop: a number, the in-store bucket, then the screen.', lit: ['device0', 'instore', 'handling', 'kvStore', 'ui'], words: ['one WebSocket'], paths: [PATHS.order(0), PATHS.ask(), PATHS.save(), PATHS.shopScreen()], colour: GREEN, id: 'S1' }
 ];
 // What happens when something breaks. `park` leaves the dot waiting at that spot.

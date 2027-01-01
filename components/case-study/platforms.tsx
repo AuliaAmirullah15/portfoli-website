@@ -1,6 +1,7 @@
 import Image from "next/image";
 import azure from "@/assets/images/logos/platforms/azure.svg";
 import azureDevOps from "@/assets/images/logos/platforms/azuredevops.svg";
+import cordova from "@/assets/images/logos/platforms/cordova.svg";
 import cypress from "@/assets/images/logos/platforms/cypressio.svg";
 import dotnet from "@/assets/images/logos/platforms/dotnetcore.svg";
 import flutter from "@/assets/images/logos/platforms/flutter.svg";
@@ -9,6 +10,7 @@ import linux from "@/assets/images/logos/platforms/linux.svg";
 import mongo from "@/assets/images/logos/platforms/mongodb.svg";
 import nats from "@/assets/images/logos/platforms/nats.svg";
 import nuxt from "@/assets/images/logos/platforms/nuxtjs.svg";
+import quasar from "@/assets/images/logos/platforms/quasar.svg";
 import storyblok from "@/assets/images/logos/platforms/storyblok.svg";
 import terraform from "@/assets/images/logos/platforms/terraform.svg";
 import ubuntu from "@/assets/images/logos/platforms/ubuntu.svg";
@@ -26,6 +28,9 @@ const platforms = {
   azureDevOps: { name: "Azure DevOps", role: "Builds and publishes kiosk updates", icon: azureDevOps },
   terraform: { name: "Terraform", role: "Sets up and updates infrastructure", icon: terraform },
   vue: { name: "Vue and TypeScript", role: "Power the website’s interactive screens", icon: vue },
+  vueErp: { name: "Vue 2 and Vue 3", role: "Keep forms and calculations in sync", icon: vue },
+  quasar: { name: "Quasar", role: "Adapts shared screens to different devices", icon: quasar },
+  cordova: { name: "Apache Cordova", role: "Connects the mobile app to device features", icon: cordova },
   nuxt: { name: "Nuxt", role: "Renders pages for the web", icon: nuxt },
   storyblok: { name: "Storyblok", role: "Lets editors publish content", icon: storyblok },
   cypress: { name: "Cypress", role: "Tests customer journeys in a browser", icon: cypress },

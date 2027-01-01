@@ -18,6 +18,8 @@
 
 @theme {
   --animate-fade-in: fade-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-kms-step-in: kms-step-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-kms-connector-in: kms-connector-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-chat-in: chat-in 350ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-chat-dot: chat-dot 1s infinite;
 
@@ -54,6 +56,16 @@
       opacity: 1;
       translate: 0 0;
     }
+  }
+
+  @keyframes kms-step-in {
+    from { opacity: 0.35; translate: 0 5px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes kms-connector-in {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
   }
 
   @keyframes carousel-progress {
@@ -180,7 +192,7 @@
     background-color 440ms ease;
 }
 
-[data-scroll-focus-enhanced="true"] .problem-reading-step[data-scroll-focus-active="false"]:not(:hover):not(:focus-within) {
+[data-scroll-focus-enhanced="true"] .problem-reading-step[data-scroll-focus-active="false"]:not(:focus-within) {
   opacity: 0.4;
 }
 
@@ -197,7 +209,7 @@
   box-shadow: 0 12px 32px rgb(0 0 0 / 30%);
 }
 
-[data-scroll-focus-enhanced="true"] [data-scroll-focus-item]:is(:hover, :focus-within) {
+[data-scroll-focus-enhanced="true"] [data-scroll-focus-item]:focus-within {
   opacity: 1;
 }
 

@@ -52,7 +52,7 @@ export const projects: Project[] = [
     id: "greggs-website",
     title: "Greggs Website",
     description:
-      "Full-stack development on greggs.co.uk ranging from Click & Collect, gift cards, account management, checkout and CMS-driven contents. I also led the implementation of secure mobile number change in .NET, Zendesk integration, and accessibility improvements raising the score from 72% to 82%.",
+      "Greggs needed pages editors could update and customer journeys that were easier to complete. Reusable Storyblok components gave the brand team control, while clearer ordering screens, guest checkout and secure mobile number changes improved the customer experience.",
     image: greggsWebsite,
     logo: greggsLogo,
     kind: "Web",
@@ -64,12 +64,13 @@ export const projects: Project[] = [
     id: "activate-erp",
     title: "Activate ERP",
     description:
-      "Mobile-first Enterprise Resource Planning system for retail and distribution ranging from goods receiving, stocktaking, inventory, picking, and transfers. I architected and built the frontend layer from scratch with a single codebase targeting both App Store and Google Play which has features such as biometric auth, camera for photo upload, geolocation as a verification, and secure storage.",
+      "I built the warehouse frontend from scratch, then took it from a Vue web app to iOS and Android. Staff could count stock, receive goods and capture delivery photos on the devices they used on the floor.",
     image: activateErp,
     logo: activateErpLogo,
     kind: "App",
     status: "Live",
     url: "https://apps.apple.com/sg/app/activate-erp/id1601575070",
+    caseStudy: true,
   },
   {
     id: "katie-jayne",

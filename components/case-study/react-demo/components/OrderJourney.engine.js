@@ -24,7 +24,7 @@ const STEPS = [
   { x: 1400, y: 340, t: 'The shop pulls it',     b: ['Only its own orders,', 'picked out by subject'], c: 'is pulled by its shop' },
   { x: 1400, y: 530, t: 'The kitchen gets it',   b: ['Saved, then sent to the screen;', 'delivery orders kept 3 days'], c: 'shows on the kitchen screen' },
   { x: 1000, y: 530, t: 'Ready, then complete',  b: ['Sent to cloud NATS over TLS;', 'buffered locally if the shop is offline'], c: 'is ready, then complete' },
-  { x: 600,  y: 530, t: 'Cloud services',        b: ['Partner service handles the update;', 'Service Bus feeds reports'], c: 'reaches cloud services' },
+  { x: 600,  y: 530, t: 'Cloud services',        b: ['Partner service handles the update;', 'Service Bus feeds finance reports'], c: 'reaches cloud services' },
   { x: 200,  y: 530, t: 'The partner is told',   b: ['JetStream redelivers after NAK', 'until the partner responds'], c: 'is confirmed to the partner' }
 ];
 
@@ -236,11 +236,11 @@ const TOURS = {
   normal: [
     { say: 'A customer orders, on a delivery app or with click and collect.', from: [0], to: [0] },
     { say: 'The partner\'s own service turns it into one Greggs order model.', from: [0], to: [1] },
-    { say: 'It is published to cloud NATS over TLS.', from: [1], to: [2] },
+    { say: 'The partner service publishes directly to cloud NATS over TLS.', from: [1], to: [2] },
     { say: 'The shop pulls its own orders, picked out by subject.', from: [2], to: [3] },
     { say: 'The order is saved, then sent to the kitchen screen.', from: [3], to: [4] },
     { say: 'When the shop is online, ready and complete updates go straight to cloud NATS over TLS.', from: [4], to: [5] },
-    { say: 'The cloud service handles partner updates; Service Bus feeds reporting and tracking.', from: [5], to: [6] },
+    { say: 'The cloud service handles partner updates. Finance reporting has a separate Service Bus feed.', from: [5], to: [6] },
     { say: 'The partner is told after its cloud service has processed the update.', from: [6], to: [7] }
   ],
   offline: [

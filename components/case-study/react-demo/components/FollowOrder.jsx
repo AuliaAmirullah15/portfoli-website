@@ -56,10 +56,10 @@ export default function FollowOrder() {
       <rect x="1020" y="55" width="670" height="850" rx="18" fill="#eef4e8" />
       <text x="1045" y="95" style={{ fontSize: "26px", fontWeight: 700 }}>Greggs shop (edge)</text>
       <g fill="none" stroke="#00558f" strokeWidth="5" opacity=".65">
-        <path d="M255 235 H350 M540 235 H690 M860 350 H1070 M1250 350 H1395 M1500 415 V540" />
+        <path d="M255 235 H350 M540 235 H610 V350 H680 M870 350 H1070 M1250 350 H1400 M1490 398 V537" />
       </g>
       <g fill="none" stroke="#c87500" strokeWidth="5" opacity=".65">
-        <path d="M1395 585 H1250 M1070 585 H860 M690 585 H540" />
+        <path d="M1400 585 H1250 M1070 585 H870 M680 585 H610 V265 H540" />
       </g>
       {[
         [160, 235, 190, "Delivery partners", "Uber Eats, Just Eat, Deliveroo"],
@@ -69,7 +69,10 @@ export default function FollowOrder() {
         [1490, 350, 180, "KMS Trading", "Order state over WebSocket"],
         [1490, 585, 180, "KMS UI", "Kitchen order workflow"],
         [1160, 760, 250, "In-store channels", "Kiosk, Drive Thru, POS till"],
-        [445, 585, 190, "Outbox + Service Bus", "Retry and recover failures"],
+        [775, 585, 190, "Cloud NATS", "Shop status stream"],
+        [1160, 585, 180, "Shop buffer", "Ready and completed"],
+        [315, 760, 235, "Outbox", "Failed NATS publishes only"],
+        [620, 760, 235, "Azure Service Bus", "Finance reporting only"],
       ].map(([x, y, width, title, detail]) => (
         <g key={title}>
           <rect x={x - width / 2} y={y - 48} width={width} height="96" rx="14" fill="#fff" stroke="#00558f" strokeWidth="3" />

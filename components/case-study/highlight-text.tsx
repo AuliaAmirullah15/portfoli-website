@@ -1,9 +1,26 @@
 const highlightedTerms = [
+  "one Vue codebase",
+  "Vue 3 and Quasar 2",
+  "Vue computed values",
+  "Quasar breakpoints",
+  "Vuex modules",
+  "camera",
+  "biometric sign-in",
+  "geolocation",
+  "ApexCharts",
+  "Vue I18n",
+  "Lottie",
   "browse-to-collect prototype",
   "NATS request/reply",
   "shop order hub",
   "wired network",
   "Storyblok",
+  "Gold Gift Card",
+  "nutrition and allergen data",
+  "guest checkout",
+  "mobile number changes",
+  "mobile number change",
+  "masked email address",
   "change policy",
   "Zendesk",
   "72% to 82%",
@@ -89,7 +106,7 @@ export function HighlightText({ text, kiosk = false }: { text: string; kiosk?: b
         terms.has(part.toLowerCase()) ? (
           <strong
             key={`${part}-${index}`}
-            className="rounded-sm bg-neutral-200 px-0.5 font-semibold text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
+            className="font-semibold underline decoration-[#ff8000] decoration-2 underline-offset-[0.18em]"
           >
             {part}
           </strong>

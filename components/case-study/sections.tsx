@@ -11,7 +11,8 @@ import { contentColumns, PageGrid, wideColumns } from "@/components/page-grid";
 import { HighlightText } from "@/components/case-study/highlight-text";
 import { Reveal } from "@/components/reveal";
 import { SolutionWalkthrough } from "@/components/case-study/solution-walkthrough";
-import { KmsMigrationWalkthrough, KmsOrderEvents } from "@/components/case-study/kms-rollout-walkthrough";
+import { KmsScreenComparison } from "@/components/case-study/kms-screen-comparison";
+import { KmsMigrationWalkthrough } from "@/components/case-study/kms-rollout-walkthrough";
 import { ScrollFocus } from "@/components/case-study/scroll-focus";
 import type { CaseStudy } from "@/lib/case-studies";
 
@@ -23,7 +24,7 @@ const designResponses = [
   "With order handling running locally, I chose NATS JetStream for durable messages and replay, so the shop consumer can resume its pull and catch up after a disconnect.",
   "I split partner work into separate services and designed a recovery path for each.",
   "I designed a reusable .NET library for the Greggs order model, so any .NET service could share the contract while partner JSON stayed at the cloud boundary.",
-  "I designed the outbox and scheduled Service Bus retries so failed imports could resume across shops.",
+  "I added retries with jittered backoff so failed menu imports could resume across shops.",
   "I planned indexes around common queries to reduce load, with sharding as an option if the data grows.",
 ];
 
@@ -183,62 +184,6 @@ function Section({
   );
 }
 
-function KmsScreenComparison({ hero }: { hero: CaseStudy["hero"] }) {
-  return (
-    <figure className="grid items-center gap-5 rounded-2xl bg-neutral-50 p-4 dark:bg-neutral-900 sm:p-6 xl:grid-cols-[minmax(11rem,0.75fr)_auto_minmax(0,1.5fr)] xl:gap-6">
-      <ul aria-label="Where orders were shown before KMS" className="grid gap-4">
-        <li className="flex items-center gap-3">
-          <svg viewBox="0 0 64 48" className="h-12 w-16 shrink-0" aria-hidden="true">
-            <rect x="5" y="4" width="54" height="35" rx="5" fill="#00558f" />
-            <rect x="10" y="9" width="44" height="24" rx="2" fill="#eaf5ff" />
-            <path d="M16 16h13m-13 5h19m-19 5h11" stroke="#00558f" strokeWidth="2" strokeLinecap="round" />
-            <rect x="40" y="15" width="9" height="12" rx="1" fill="#fbbf24" />
-            <path d="M32 39v5m-9 0h18" stroke="#00558f" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <span className="text-sm font-semibold">Kitchen Click &amp; Collect app</span>
-        </li>
-        <li className="flex items-center gap-3">
-          <svg viewBox="0 0 64 48" className="h-12 w-16 shrink-0" aria-hidden="true">
-            <rect x="12" y="4" width="40" height="28" rx="4" fill="#404040" />
-            <rect x="16" y="8" width="32" height="20" rx="2" fill="#f5f5f5" />
-            <path d="M21 14h10m-10 5h16m-16 5h12" stroke="#737373" strokeWidth="2" strokeLinecap="round" />
-            <path d="M32 32v5" stroke="#737373" strokeWidth="2" />
-            <rect x="9" y="37" width="46" height="8" rx="2" fill="#737373" />
-            <path d="M26 41h12" stroke="#fafafa" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          <div>
-            <p className="text-sm font-semibold">POS till</p>
-            <p className={`mt-0.5 text-xs ${muted}`}>Till orders were only visible here</p>
-          </div>
-        </li>
-        <li className="flex items-center gap-3">
-          <svg viewBox="0 0 64 48" className="h-12 w-16 shrink-0" aria-hidden="true">
-            <rect x="17" y="2" width="30" height="44" rx="5" fill="#404040" />
-            <rect x="21" y="6" width="22" height="33" rx="2" fill="#fff7ed" />
-            <path d="M25 13h14m-14 5h10m-10 5h14" stroke="#c2410c" strokeWidth="2" strokeLinecap="round" />
-            <rect x="25" y="29" width="14" height="5" rx="1" fill="#ea580c" />
-          </svg>
-          <span className="text-sm font-semibold">Just Eat pad</span>
-        </li>
-      </ul>
-
-      <ArrowRightIcon className="mx-auto rotate-90 text-neutral-500 dark:text-neutral-400 xl:rotate-0" />
-
-      <div>
-        <Image
-          src={hero.image}
-          alt="KMS order board showing touch screen, Uber Eats, Deliveroo, Just Eat and Click & Collect orders together"
-          placeholder={hero.image.blurDataURL ? "blur" : "empty"}
-          sizes="(min-width: 1280px) 420px, (min-width: 1024px) 50vw, (min-width: 768px) 66vw, 100vw"
-          className="aspect-video w-full rounded-lg bg-black object-contain"
-        />
-        <p className="mt-3 text-sm font-semibold">All orders on one screen (KMS)</p>
-      </div>
-      <figcaption className="sr-only">Orders from three separate screens came together in one kitchen view, including orders that colleagues could previously see only at the till.</figcaption>
-    </figure>
-  );
-}
-
 function KioskOrderChannel({ hero }: { hero: CaseStudy["hero"] }) {
   const imageSizes = "(min-width: 1280px) 340px, (min-width: 1024px) 50vw, (min-width: 768px) 66vw, 100vw";
   const channels = [
@@ -323,6 +268,24 @@ export function Overview({ study }: { study: CaseStudy }) {
             </Fragment>
           ))}
         </Reveal>
+        {study.overview.figures && (
+          <Reveal animate className="mt-6 grid gap-3 sm:grid-cols-[2fr_1fr]">
+            {study.overview.figures.map((figure) => (
+              <figure key={figure.caption} className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900">
+                <Image
+                  src={figure.image}
+                  alt={figure.caption}
+                  placeholder="blur"
+                  sizes="(min-width: 1024px) 560px, (min-width: 640px) 60vw, 100vw"
+                  className="h-52 w-full object-contain p-3 sm:h-64"
+                />
+                <figcaption className={`border-t border-neutral-200 px-3 py-2 text-xs dark:border-neutral-800 ${muted}`}>
+                  {figure.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </Reveal>
+        )}
       </Reveal>
     </Section>
   );
@@ -331,6 +294,7 @@ export function Overview({ study }: { study: CaseStudy }) {
 export function Problems({ study }: { study: CaseStudy }) {
   const kiosk = study.slug === "greggs-kiosk";
   const website = study.slug === "greggs-website";
+  const kms = study.slug === "kitchen-management-system";
   const scopes = kiosk
     ? ["Customer flow", "Shared features", "Order contract", "Accessibility", "Allergen guide", "Shop delivery"]
     : problemScopes;
@@ -355,9 +319,9 @@ export function Problems({ study }: { study: CaseStudy }) {
         <ScrollFocus className="mt-6 sm:mt-8">
           <ol className="space-y-6 sm:space-y-8">
             {study.problems.map((problem, index) => (
-              <li key={problem.title} className="scroll-mt-12">
-                <article data-scroll-focus-item className={`problem-reading-step grid gap-5 rounded-3xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950 sm:p-6 ${website && !problem.image ? "" : kiosk ? "md:grid-cols-[minmax(260px,0.9fr)_1.1fr] lg:grid-cols-[minmax(300px,0.9fr)_1.1fr]" : "md:grid-cols-[minmax(260px,0.8fr)_1.2fr]"} md:items-center md:gap-8 lg:p-8`}>
-                {(!website || problem.image) && (
+              <li key={problem.title} className="scroll-mt-12" data-scroll-focus-anchor>
+                <article data-scroll-focus-item className={`problem-reading-step grid gap-5 rounded-3xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950 sm:p-6 ${kiosk ? "md:grid-cols-[minmax(260px,0.9fr)_1.1fr] lg:grid-cols-[minmax(300px,0.9fr)_1.1fr]" : kms || problem.image ? "md:grid-cols-[minmax(260px,0.8fr)_1.2fr]" : ""} md:items-center md:gap-8 lg:p-8`}>
+                {(kiosk || kms || problem.image) && (
                 <div className="overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800">
                   {problem.image ? (
                     <figure className="bg-neutral-100 dark:bg-neutral-900">
@@ -372,7 +336,7 @@ export function Problems({ study }: { study: CaseStudy }) {
                   <h3 className="mt-2 text-2xl font-medium leading-tight tracking-tight">{problem.title}</h3>
                   <p className={`mt-3 text-sm leading-relaxed ${body}`}><HighlightText kiosk={study.slug === "greggs-kiosk"} text={problem.detail} /></p>
                   <div className="mt-4">
-                    <span className="inline-flex rounded-full bg-neutral-200 px-2.5 py-1 text-[10px] font-semibold text-neutral-800 dark:bg-neutral-800 dark:text-neutral-100">My response</span>
+                    <span className="inline-flex rounded-full bg-neutral-200 px-2.5 py-1 text-[10px] font-semibold text-neutral-800 dark:bg-neutral-800 dark:text-neutral-100">{website ? "Design choice" : "My response"}</span>
                     <p className={`mt-2 text-sm leading-relaxed ${body}`}><HighlightText kiosk={kiosk} text={problem.response ?? responses[index]} /></p>
                   </div>
                 </div>
@@ -388,6 +352,11 @@ export function Problems({ study }: { study: CaseStudy }) {
 
 export function Solution({ study }: { study: CaseStudy }) {
   const website = study.slug === "greggs-website";
+  const heading = {
+    "greggs-website": "How content and customer journeys fit together",
+    "greggs-kiosk": "From kiosk checkout to the kitchen",
+    "activate-erp": "How one frontend worked across devices",
+  }[study.slug] ?? "How an order moves through the system";
   return (
     <Section number="03" title="Solution">
       <Reveal animate delay={50} className={contentColumns}>
@@ -396,47 +365,43 @@ export function Solution({ study }: { study: CaseStudy }) {
         </p>
         <div className="mt-6">
           <p className={label}>Architecture walkthrough</p>
-          <h3 className="mt-1 text-xl font-medium tracking-tight">{website ? "How content and customer journeys fit together" : study.slug === "greggs-kiosk" ? "From kiosk checkout to the kitchen" : "How an order moves through the system"}</h3>
+          <h3 className="mt-1 text-xl font-medium tracking-tight">{heading}</h3>
         </div>
       </Reveal>
       <Reveal className={wideColumns}>
         <div className="space-y-4">
           <SolutionWalkthrough study={study} />
-          {study.slug === "kitchen-management-system" && <KmsOrderEvents />}
           {website ? (
             <a href="https://www.greggs.co.uk/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium transition-colors hover:border-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground dark:border-neutral-700">
               Visit the live Greggs website <ArrowUpRightIcon />
             </a>
           ) : study.slug === "kitchen-management-system" && (
-          <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
-            <p className={`mb-4 text-sm ${muted}`}>I’ve made two simulations to show these flows in more detail.</p>
+          <section aria-labelledby="delivery-simulations-title" className="border-t border-neutral-200 pt-6 dark:border-neutral-800">
+            <h3 id="delivery-simulations-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Interactive delivery simulations
+            </h3>
+            <p className={`mb-5 mt-2 text-sm leading-relaxed ${muted}`}>Open either simulation below to follow an order or test a failure.</p>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Link href="/work/kitchen-management-system/delivery-journey" target="_blank" rel="noreferrer" className="group flex min-h-64 flex-col rounded-3xl border border-neutral-200 bg-neutral-50 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-neutral-400 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-4 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600 dark:focus-visible:ring-offset-neutral-950 sm:p-6">
+              <Link href="/work/kitchen-management-system/delivery-journey" target="_blank" rel="noreferrer" className="group flex flex-col rounded-3xl border border-neutral-200 bg-neutral-50 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-neutral-400 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-4 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600 dark:focus-visible:ring-offset-neutral-950 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <p className={label}>Order flow simulation</p>
                   <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-neutral-300 transition group-hover:border-neutral-500 group-hover:bg-neutral-200 group-hover:text-neutral-950 dark:border-neutral-700"><ArrowUpRightIcon /></span>
                 </div>
-                <div aria-hidden="true" className="mt-5 grid grid-cols-[1fr_20px_1fr_20px_1fr] items-center gap-1 rounded-2xl border border-neutral-200 bg-white px-3 py-4 dark:border-neutral-700 dark:bg-neutral-950">
-                  {["Partner", "Cloud NATS", "Shop"].map((node, index) => <span key={node} className="contents"><span className="rounded-lg bg-neutral-100 px-2 py-2 text-center text-[10px] font-semibold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">{node}</span>{index < 2 && <span className="h-px bg-amber-500/70" />}</span>)}
-                </div>
-                <h4 className="mt-5 text-xl font-semibold tracking-tight">Delivery journey</h4>
+                <h4 className="mt-3 text-xl font-semibold tracking-tight">Delivery journey</h4>
                 <p className={`mt-2 text-sm leading-relaxed ${muted}`}>Follow an order from a delivery partner to the kitchen, then see the status return to the cloud.</p>
                 <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-foreground">Try the journey <ArrowUpRightIcon className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" /></span>
               </Link>
-              <Link href="/work/kitchen-management-system/delivery-engineering" target="_blank" rel="noreferrer" className="group flex min-h-64 flex-col rounded-3xl border border-neutral-800 bg-neutral-900 p-5 text-white transition duration-300 hover:-translate-y-0.5 hover:border-neutral-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-4 dark:border-neutral-700 dark:focus-visible:ring-offset-neutral-950 sm:p-6">
+              <Link href="/work/kitchen-management-system/delivery-engineering" target="_blank" rel="noreferrer" className="group flex flex-col rounded-3xl border border-neutral-800 bg-neutral-900 p-5 text-white transition duration-300 hover:-translate-y-0.5 hover:border-neutral-500 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-4 dark:border-neutral-700 dark:focus-visible:ring-offset-neutral-950 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-white/65">Architecture simulation</p>
                   <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-white/25 transition group-hover:border-neutral-200 group-hover:bg-neutral-200 group-hover:text-neutral-950"><ArrowUpRightIcon /></span>
                 </div>
-                <div aria-hidden="true" className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-white/5 p-3">
-                  {["Partner services", "JetStream", "Shop edge"].map((node) => <span key={node} className="rounded-lg border border-white/10 px-2 py-3 text-center text-[10px] font-semibold text-white/85">{node}</span>)}
-                </div>
-                <h4 className="mt-5 text-xl font-semibold tracking-tight">Delivery engineering</h4>
+                <h4 className="mt-3 text-xl font-semibold tracking-tight">Delivery engineering</h4>
                 <p className="mt-2 text-sm leading-relaxed text-white/75">Explore the services, data stores and failure paths that keep orders moving.</p>
                 <span className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-white">Open the full diagram <ArrowUpRightIcon className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" /></span>
               </Link>
             </div>
-          </div>
+          </section>
           )}
         </div>
       </Reveal>
@@ -449,7 +414,7 @@ export function Migration() {
     <Section number="migration" title="Migration">
       <Reveal animate className={contentColumns}>
         <p className={`text-base leading-relaxed ${body}`}>
-          We moved shops to KMS in stages while keeping orders flowing and giving downstream teams the same reporting feed. Follow the routes before rollout, during parallel running and at final cutover.
+          We moved shops to KMS in stages so delivery orders could keep flowing throughout the rollout.
         </p>
       </Reveal>
       <div className={wideColumns}>
@@ -493,39 +458,6 @@ export function Outcomes({ study }: { study: CaseStudy }) {
             <p className={`relative z-10 mt-2 text-sm leading-relaxed ${index === 0 ? "text-white/80" : body}`}>
               {index === 0 ? result.detail : <HighlightText kiosk={study.slug === "greggs-kiosk"} text={result.detail} />}
             </p>
-            {result.figure && (
-              <figure className="mt-4">
-                <a
-                  href={result.figure.image.src}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Open the full-size image for ${result.title} in a new tab`}
-                  className="group/screenshot relative block overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground dark:border-neutral-700 dark:bg-neutral-900"
-                >
-                  <Image
-                    src={result.figure.image}
-                    alt=""
-                    placeholder={result.figure.image.blurDataURL ? "blur" : "empty"}
-                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                    className={`w-full object-contain ${result.figure.image.height > result.figure.image.width ? "h-40" : "h-auto"}`}
-                  />
-                  <span aria-hidden="true" className="absolute right-2 top-2 grid size-8 place-items-center rounded-full border border-neutral-200 bg-white text-neutral-900 shadow-sm motion-safe:transition-transform motion-safe:group-hover/screenshot:-translate-y-0.5">
-                    <ArrowUpRightIcon />
-                  </span>
-                </a>
-                <figcaption className={`mt-2 text-xs leading-relaxed ${muted}`}>{result.figure.caption}</figcaption>
-              </figure>
-            )}
-            {result.flow && (
-              <ol aria-label="How it works" className="mt-4 grid gap-1 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs font-medium dark:border-neutral-700 dark:bg-neutral-900">
-                {result.flow.map((step, stepIndex, steps) => (
-                  <li key={step} className="grid justify-items-center gap-1 text-center">
-                    {stepIndex > 0 && <ArrowRightIcon className="rotate-90 text-neutral-400" />}
-                    <span className={`w-full rounded-md px-2 py-1.5 ${stepIndex === steps.length - 1 ? "bg-foreground text-background" : "bg-background text-foreground"}`}>{step}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
           </article>
         ))}
       </ScrollFocus>

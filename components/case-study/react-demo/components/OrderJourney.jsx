@@ -52,7 +52,7 @@ export default function OrderJourney() {
           [1400, 340, 'Shop NATS', 'Pulls its own orders'],
           [1400, 530, 'Kitchen screen', 'Order saved and displayed'],
           [1000, 530, 'Shop to cloud', 'Ready and complete updates'],
-          [600, 530, 'Reporting', 'Service Bus and tracking'],
+          [600, 530, 'Cloud services', 'Partner updates and finance'],
           [200, 530, 'Partner update', 'Status sent back upstream'],
         ].map(([x, y, title, detail], index) => (
           <g key={title}>
